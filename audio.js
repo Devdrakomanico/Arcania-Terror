@@ -6,6 +6,7 @@ const MIX_DEFAULTS={master:65,music:45,ambience:55,sfx:70};
 const mix={...MIX_DEFAULTS};
 const soundscape={profile:null,beat:0,step:0,heart:0,air:0,phrase:0,intensity:0,returnMode:'menu'};
 const SCORES={
+ heart:{root:32.7,notes:[0,1,7,6],beat:2.1,air:.16,choir:.25},echoheart:{root:36.7,notes:[0,6,1,0,12,3],beat:.62,air:.16,choir:.36},
  hollow:{root:44,notes:[0,6,7,1],beat:2,air:.12,choir:.27},voidhall:{root:38.9,notes:[0,1,8,3],beat:1.8,air:.24,choir:.2},throne:{root:36.7,notes:[0,7,6,1],beat:1.7,air:.16,choir:.26},
  saint:{root:55,notes:[0,6,12,1],beat:.94,air:.15,choir:.35},voidmother:{root:43.65,notes:[0,1,3,8],beat:.82,air:.24,choir:.25},king:{root:36.7,notes:[0,6,0,7,1,12],beat:.64,air:.13,choir:.32},
  refuge:{root:55,notes:[0,7,12,3],beat:2.8,air:.12,choir:.08},

@@ -1,6 +1,7 @@
 
 'use strict';
 const BESTIARY=Object.freeze({
+ echoheart:{name:'O Primeiro Despertar',hp:650,damage:36,speed:1.65,detect:10,range:1.55,reach:2.1,wind:.85,recover:1.1,death:'A primeira lembrança finalmente silenciou.'},
  saint:{name:'O Santo Oco',hp:360,damage:26,speed:1.4,detect:9,range:1.5,reach:2,wind:.85,recover:1.2,death:'O Santo Oco já não responde às preces.'},
  voidmother:{name:'A Mãe do Vazio',hp:420,damage:29,speed:1.6,detect:9,range:1.5,reach:2,wind:.8,recover:1.1,death:'As lembranças retornam ao silêncio.'},
  king:{name:'O Rei Esquecido',hp:520,damage:34,speed:1.7,detect:10,range:1.55,reach:2.1,wind:.8,recover:1.05,death:'A coroa caiu. O ciclo, contudo, permanece.'},

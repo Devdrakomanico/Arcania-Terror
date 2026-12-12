@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.10 — Os Deuses Apodrecidos. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.11 — O Último Ritual. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -45,7 +45,10 @@ A retomada após pausa ou interrupção do navegador reativa o contexto de áudi
 ## V0.10 — Os Deuses Apodrecidos
 `gods.js`: três santuários após o Guardião, três chefes com três fases (limiares 66% e 33%), selos circulares do Santo, poços que drenam lucidez da Mãe e faixa de ataque do Rei. Avisos no chão antecedem os especiais, que não são cancelados por golpes comuns. Introduções textuais e efeitos procedurais, três itens lendários, três documentos, duas missões novas e seis perfis sonoros (três ambientes e três chefes). A missão original das oito páginas continua separada. Checkpoint v5 registra os novos mapas e aceita v1–v4. Retorne ao altar para gravar. A derrota do Rei prepara o ritual final, ainda não implementado.
 
-## Limites da V0.10
-Arte procedural provisória; classes e final da campanha ainda não implementados. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+## V0.11 — O Último Ritual
+`ritual.js`: Coração do Altar após o Rei, chefe O Primeiro Despertar (650 HP) com três fases, anéis e círculos alternados, revelação do escriba, três finais (dois livres e um secreto com os 12 documentos), epílogos em páginas e créditos. A galeria de finais é persistida separadamente em localStorage; a escolha da campanha é gravada no altar do refúgio no checkpoint v6. O retorno após os créditos é um epílogo jogável; a escolha não pode ser repetida no mesmo despertar salvo. Checkpoints v1–v5 continuam válidos. Pode revisitar áreas para coletar páginas antes de escolher. O documento de origem também é revelado ao examinar o altar original.
 
-Próximo bloco: V0.11 — O Último Ritual.
+## Limites da V0.11
+Arte procedural provisória; classes ainda não implementadas; polimento visual, sonoro e testes reais de navegador pendentes. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+
+Próximo bloco: V1.0 — O Pesadelo Está Vivo.

@@ -16,3 +16,5 @@
 #audioSettings{gap:3%}.audioSliders{display:grid;grid-template-columns:1fr;gap:6px;max-width:620px;width:100%;margin:0 auto}.audioSliders label{display:flex;justify-content:space-between;color:#c8b59e;font-size:clamp(10px,1.5vw,16px)}.audioSliders input{width:100%;accent-color:#a07b9c}#audioStatus{font-size:clamp(10px,1.4vw,15px);color:#bda88f}#menuAudio{font-size:clamp(9px,1.2vw,14px);padding:.35em 1em}#menu{gap:clamp(3px,.7vw,8px)}#pause{gap:clamp(3px,.7vw,8px)}
 
 #bossPhase{color:#d3b99a;font-size:.9em;margin:.15em 0}#bossHud label{font-weight:bold}
+
+#archiveBtn{font-size:clamp(9px,1.2vw,14px);padding:.35em 1em}#menu{gap:clamp(2px,.5vw,6px);overflow:auto}#ritualText,#endingText{font-size:clamp(12px,1.8vw,20px);line-height:1.5;color:#d1b9bd;white-space:pre-line}#ritualChoices,#archiveList{display:flex;flex-direction:column;gap:9px;overflow:auto;min-height:0}#archiveList h3{margin:8px 0 0;color:#c9a8b4}#archiveList p{line-height:1.4;font-size:clamp(10px,1.4vw,15px)}.ending{background:radial-gradient(ellipse,#32232de8,#0b090df9 75%);padding:5%;gap:4%}#endingTitle{color:#d3b3c0}#endingText{max-width:80%}
