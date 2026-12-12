@@ -21,8 +21,8 @@ function phantomSpot(){for(let i=0;i<16;i++){const a=i*TAU/16+madness.events*.67
 function triggerMadnessEvent(roll=Math.random()){
  if(mode!=='play'||inRefuge(player)||madness.value>=75)return false;
  madness.events++;
- if(madness.value<25&&roll<.08&&!madness.rareSeen){madness.rareSeen=true;whisper('O altar não trouxe você de volta. Trouxe outra lembrança.',8);const p=phantomSpot();if(p)madness.ghosts.push({...p,kind:'double',life:7,maxLife:7});spatialTone(player,47,.25);return true}
- if(roll<.52&&madness.value<50){const p=phantomSpot();if(p){madness.ghosts.push({...p,kind:roll<.26?'pilgrim':'shadow',life:5,maxLife:5});whisper('Uma presença. Ou apenas uma lembrança?',4);spatialTone(p,62,.18);return true}}
+ if(madness.value<25&&roll<.08&&!madness.rareSeen){madness.rareSeen=true;whisper('O altar não trouxe você de volta. Trouxe outra lembrança.',8);const p=phantomSpot();if(p)madness.ghosts.push({...p,kind:'double',life:7,maxLife:7});whisperSound(player);return true}
+ if(roll<.52&&madness.value<50){const p=phantomSpot();if(p){madness.ghosts.push({...p,kind:roll<.26?'pilgrim':'shadow',life:5,maxLife:5});whisper('Uma presença. Ou apenas uma lembrança?',4);whisperSound(p);return true}}
  const messages=['O caminho parece familiar demais.','A lanterna ilumina coisas que você não recorda.','Alguém sussurrou seu nome, mas ninguém está aqui.','As pedras lembram os seus passos.'];whisper(messages[madness.events%messages.length]);return true
 }
 function tickMadness(dt){

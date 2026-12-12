@@ -16,10 +16,6 @@ function spawnCreatures(){
  const p=freeSpot(x,y),s=BESTIARY[type];enemies.push({...p,type,creature:true,id:enemies.length,hp:s.hp,maxHp:s.hp,state:'idle',time:0,step:0,fx:0,fy:1,hit:0,route:[],routeTime:0,revealed:type!=='mother'&&type!=='hanged',homeX:p.x,homeY:p.y,lungeHit:false})}}
 function resetNightmare(){Object.assign(nightmare,{observer:null,t:0,next:18,bell:0,captionTime:0,seen:0,events:0});$('omen').hidden=true;$('omen').textContent=''}
 function omen(text,seconds=5){nightmare.captionTime=seconds;$('omen').textContent=text;$('omen').hidden=false}
-function spatialTone(source,f=72,volume=.33){
- if(!audio||muted||mode!=='play')return;
- try{const {ac,master}=audio,o=ac.createOscillator(),g=ac.createGain(),p=typeof ac.createStereoPanner==='function'?ac.createStereoPanner():null,d=dist(source,player);o.type='triangle';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*.68,ac.currentTime+.48);g.gain.setValueAtTime(Math.max(.001,volume/(1+d*.45)),ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.65);o.connect(g);if(p){p.pan.value=clamp(((source.x-player.x)-(source.y-player.y))/5,-1,1);g.connect(p).connect(master)}else g.connect(master);o.start();o.stop(ac.currentTime+.7)}catch(e){}
-}
 function tickEnemy(e,dt){
  if(e.type==='warden'&&tickWarden(e,dt))return;if(e.hp>0&&inRefuge(player)){e.state='idle';e.time=0;e.route=[];e.routeTime=0;return}const s=BESTIARY[e.type];e.hit=Math.max(0,e.hit-dt);if(e.hp<=0)return;e.time-=dt;const d=dist(e,player);
  if(e.state==='stagger'||e.state==='recover'){if(e.time<=0)e.state='chase';return}
@@ -37,7 +33,7 @@ function tickNightmare(dt){
  nightmare.t+=dt;nightmare.captionTime=Math.max(0,nightmare.captionTime-dt);if(!nightmare.captionTime)$('omen').hidden=true;nightmare.bell=Math.max(0,nightmare.bell-dt);
  const o=nightmare.observer;if(o){o.t-=dt;if(o.t<=0||dist(o,player)<2.4){nightmare.observer=null;omen('Você tem certeza de que havia alguém ali?',4)}}
  if(nightmare.t<nightmare.next)return;nightmare.events++;nightmare.next=nightmare.t+24+Math.random()*22;
- if(nightmare.events%3===1&&spawnObserver())return;if(nightmare.events%3!==0){nightmare.bell=5;spatialTone(sites[0],83,.45);omen('O sino toca, mas não há vento.')}else{omen('Os passos cessam quando você para.');spatialTone(player,36,.17)}
+ if(nightmare.events%3===1&&spawnObserver())return;if(nightmare.events%3!==0){nightmare.bell=5;bellSound(sites[0]);omen('O sino toca, mas não há vento.')}else{omen('Os passos cessam quando você para.');spatialTone(player,36,.17)}
 }
 function drawCreature(e){
  if(['acolyte','sentinel','warden'].includes(e.type)){drawDungeonEnemy(e);return}if(e.type==='pilgrim'){drawEnemy(e);return}

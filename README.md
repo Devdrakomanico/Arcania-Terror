@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.8 — A Loucura de Arcania. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.9 — A Sinfonia do Abismo. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -36,7 +36,10 @@ Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, pr
 ## V0.8 — Lucidez e alucinações
 `madness.js`: recurso fictício de lucidez de 0 a 100, quatro estados, desgaste por escuridão, ameaças próximas, dano, Observador e relíquias amaldiçoadas. Luz e refúgio recuperam lucidez; altar restaura totalmente. Aparições não causam dano, não entram no bestiário e não afetam colisão, loot ou controles. Um evento raro pode ocorrer abaixo de 25 de lucidez; sua ocorrência é registrada no save v4. Efeitos visuais reduzidos disponíveis no menu e pausa, respeitando a preferência de movimento reduzido do sistema. Mantém mensagens e mecânicas, remove fantasmas decorativos, variações novas de luz, vinheta e tremor de combate. Sem flashes rápidos ou interferência fora do jogo. Checkpoints v1–v3 continuam válidos.
 
-## Limites da V0.8
+## V0.9 — Áudio dinâmico
+`audio.js`: trilha procedural original via Web Audio, sete perfis (refúgio, superfície, três masmorras, combate e chefe), texturas de coro sintetizado, ruído filtrado, sino, sussurros não verbais, passos dependentes de distância percorrida e superfície, batimentos abaixo de 55 de lucidez e efeitos de combate. Quatro volumes independentes e mute persistidos em localStorage à parte do checkpoint v4. Áudio inicia após gesto de jogo; pausa, menus e mute silenciam e encerram vozes. Limite de 48 vozes simultâneas, limpeza de nós após reprodução, ruído compartilhado e compressor de saída. Sem arquivos externos. Use volume confortável. Sons sintetizados não são gravações de vozes humanas.
+
+## Limites da V0.9
 Arte procedural provisória; classes e final da campanha ainda não implementados. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
 
-Próximo bloco: V0.9 — A Sinfonia do Abismo.
+Próximo bloco: V0.10 — Os Deuses Apodrecidos.
