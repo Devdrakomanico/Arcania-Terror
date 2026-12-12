@@ -26,7 +26,7 @@ function tickGod(e,dt){
  if(e.hp<=0)return false;
  const phase=godPhase(e);if(e.phase!==phase){if(e.phase){notice=BESTIARY[e.type].name+' — Fase '+phase;noticeTime=3;burst(e.x,e.y,GODS[e.type].color,18)}e.phase=phase}
  if(e.state==='godwind'){e.hit=Math.max(0,e.hit-dt);e.time-=dt;if(e.time<=0)resolveGodSpecial(e);return true}
- if(e.state==='chase'){e.bossClock=(e.bossClock||0)+dt;if(e.bossClock>=4.8-phase*.65&&dist(e,player)<8&&clearLine(e,player)){startGodSpecial(e);return true}}
+ if(['chase','windup','recover'].includes(e.state))e.bossClock=(e.bossClock||0)+dt;if(e.state==='chase'&&e.bossClock>=4.8-phase*.65&&dist(e,player)<8&&clearLine(e,player)){startGodSpecial(e);return true}
  return false
 }
 function drawGodWarnings(){for(const e of enemies){const s=e.special;if(!isGod(e)||!e.hp||e.state!=='godwind'||!s)continue;ctx.save();ctx.strokeStyle=GODS[e.type].color;ctx.fillStyle=GODS[e.type].color+'33';ctx.lineWidth=2;
