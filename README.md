@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.9.1 — A Sinfonia do Abismo. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.10 — Os Deuses Apodrecidos. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -42,7 +42,10 @@ Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, pr
 ### Revisão de estabilidade V0.9.1
 A retomada após pausa ou interrupção do navegador reativa o contexto de áudio quando necessário, sem iniciar um segundo contexto enquanto o anterior estiver ativo. Se o contexto for fechado, ele é recriado no próximo gesto de entrada no jogo. O agendamento sonoro é interrompido enquanto o contexto não estiver em execução. A preferência de mute impede inicialização até o jogador reativar o som.
 
-## Limites da V0.9
+## V0.10 — Os Deuses Apodrecidos
+`gods.js`: três santuários após o Guardião, três chefes com três fases (limiares 66% e 33%), selos circulares do Santo, poços que drenam lucidez da Mãe e faixa de ataque do Rei. Avisos no chão antecedem os especiais, que não são cancelados por golpes comuns. Introduções textuais e efeitos procedurais, três itens lendários, três documentos, duas missões novas e seis perfis sonoros (três ambientes e três chefes). A missão original das oito páginas continua separada. Checkpoint v5 registra os novos mapas e aceita v1–v4. Retorne ao altar para gravar. A derrota do Rei prepara o ritual final, ainda não implementado.
+
+## Limites da V0.10
 Arte procedural provisória; classes e final da campanha ainda não implementados. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
 
-Próximo bloco: V0.10 — Os Deuses Apodrecidos.
+Próximo bloco: V0.11 — O Último Ritual.

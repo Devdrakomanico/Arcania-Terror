@@ -1,6 +1,9 @@
 
 'use strict';
 const ITEMS=Object.freeze({
+ saintblade:{name:'Espada da Última Prece',slot:'weapon',rarity:'Lendária',icon:'⚔',desc:'+75% dano; +15% custo de ataques.',mods:{damage:.75,cost:.15}},
+ voidarmor:{name:'Manto das Memórias Perdidas',slot:'armor',rarity:'Lendária',icon:'▧',desc:'+30 vida máxima; -30% dano recebido.',mods:{hp:30,incoming:-.30}},
+ kingcrown:{name:'Coroa do Rei Esquecido',slot:'relic',rarity:'Lendária',icon:'◈',desc:'+40% dano; +20 vigor máximo; +15% dano recebido.',mods:{damage:.4,sp:20,incoming:.15}},
  cryptblade:{name:'Lâmina do Ossuário',slot:'weapon',rarity:'Rara',icon:'⚔',desc:'+55% dano; +10% custo de ataques.',mods:{damage:.55,cost:.1}},
  boneplate:{name:'Couraça do Santo Oco',slot:'armor',rarity:'Rara',icon:'▧',desc:'+20 vida máxima; -25% dano recebido.',mods:{hp:20,incoming:-.25}},
  ashseal:{name:'Selo do Sacrifício',slot:'relic',rarity:'Amaldiçoada',icon:'◈',desc:'+45% dano; -20 vida máxima.',mods:{damage:.45,hp:-20}},
@@ -16,13 +19,13 @@ const ITEMS=Object.freeze({
  tonic:{name:'Frasco de Sangue Consagrado',slot:'consumable',rarity:'Comum',icon:'♜',desc:'Recupera até 35 pontos de vida. Não é consumido com vida cheia.',heal:35},
  salt:{name:'Sal de Sepultura',slot:'consumable',rarity:'Incomum',icon:'✦',desc:'Recupera até 50 pontos de vigor.',restore:50}
 });
-const RARITY={Comum:'#b5afa1',Incomum:'#8db58d',Rara:'#83a6cf',Amaldiçoada:'#c77acb'};
+const RARITY={Lendária:'#d6ae61',Comum:'#b5afa1',Incomum:'#8db58d',Rara:'#83a6cf',Amaldiçoada:'#c77acb'};
 const bag={items:{},gear:{weapon:'rust',armor:'shroud',relic:null},drops:[],selected:null,serial:0};
 function resetInventory(){bag.items={rust:1,shroud:1,tonic:2};bag.gear={weapon:'rust',armor:'shroud',relic:null};bag.drops=[];bag.selected=null;bag.serial=0}
 function gearStats(){const s={hp:100,sp:100,damage:1,incoming:1,cost:1,regen:1};for(const id of Object.values(bag.gear)){if(!id)continue;for(const [k,v] of Object.entries(ITEMS[id].mods||{}))s[k]+=v}s.damage+=(village.upgrades[bag.gear.weapon]||0)*.12;return s}
 function addItem(id,n=1){if(!ITEMS[id]||!Number.isInteger(n)||n<1)return false;bag.items[id]=(bag.items[id]||0)+n;return true}
 function dropItem(id,x,y,n=1){if(!ITEMS[id])return;const p=freeSpot(x,y);bag.drops.push({...p,id,n,uid:++bag.serial})}
-function dropEnemyLoot(e){if(e.looted)return;e.looted=true;if(world.area!=='surface'){dropItem(e.type==='warden'?'ashseal':e.type==='sentinel'?'salt':'tonic',e.x,e.y);return}const id=e.type==='pilgrim'?(e.id===0?'pilgrim':'thorn'):e.type==='crawler'?(e.id===2?'hide':'salt'):e.type==='hanged'?'marrow':'veil';dropItem(id,e.x,e.y);if(e.type==='pilgrim'||e.type==='mother')dropItem('tonic',e.x+.35,e.y+.35)}
+function dropEnemyLoot(e){if(e.looted)return;e.looted=true;if(isGod(e)){dropItem(GODS[e.type].loot,e.x,e.y);dropItem('tonic',e.x+.3,e.y+.3,3);return}if(world.area!=='surface'){dropItem(e.type==='warden'?'ashseal':e.type==='sentinel'?'salt':'tonic',e.x,e.y);return}const id=e.type==='pilgrim'?(e.id===0?'pilgrim':'thorn'):e.type==='crawler'?(e.id===2?'hide':'salt'):e.type==='hanged'?'marrow':'veil';dropItem(id,e.x,e.y);if(e.type==='pilgrim'||e.type==='mother')dropItem('tonic',e.x+.35,e.y+.35)}
 function siteReward(i){const id=['bell','salt','eye','tonic'][i];dropItem(id,sites[i].x,sites[i].y)}
 function nearestLoot(){return bag.drops.filter(d=>dist(d,player)<=1.65&&clearLine(player,d)).sort((a,b)=>dist(a,player)-dist(b,player)||a.uid-b.uid)[0]}
 function pickupLoot(){if(mode!=='play')return false;const d=nearestLoot();if(!d)return false;addItem(d.id,d.n);bag.drops=bag.drops.filter(x=>x.uid!==d.uid);notice='Recolhido: '+ITEMS[d.id].name+(d.n>1?' ×'+d.n:'');noticeTime=4;tone(260);combatHud();return true}

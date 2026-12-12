@@ -1,8 +1,8 @@
 
 'use strict';
 const SAVE_KEY='arcania.checkpoint.v1';
-const BOUNTY={acolyte:16,sentinel:28,warden:80,pilgrim:18,crawler:15,hanged:35,mother:30};
-const PRICES={cryptblade:70,boneplate:70,ashseal:85,tonic:12,salt:10,pilgrim:35,hide:30,bell:28,rust:10,shroud:10,thorn:55,veil:55,marrow:45,eye:45};
+const BOUNTY={saint:110,voidmother:130,king:170,acolyte:16,sentinel:28,warden:80,pilgrim:18,crawler:15,hanged:35,mother:30};
+const PRICES={saintblade:120,voidarmor:140,kingcrown:150,cryptblade:70,boneplate:70,ashseal:85,tonic:12,salt:10,pilgrim:35,hide:30,bell:28,rust:10,shroud:10,thorn:55,veil:55,marrow:45,eye:45};
 const SHOP=['tonic','salt','pilgrim','hide','bell'];
 const village={coins:25,upgrades:{},talked:[],secret:false,active:null,status:''};
 const villagers=[
@@ -24,18 +24,18 @@ function claimSecret(){if(!activeRole('child')||village.secret)return false;vill
 function quietRefuge(dt){nightmare.observer=null;nightmare.bell=0;nightmare.captionTime=0;$('omen').hidden=true}
 function storage(){try{return window.localStorage||null}catch(e){return null}}
 function snapshot(){
- return {version:4,madness:exportMadness(),journal:exportJournal(),dungeons:exportDungeons(),coins:village.coins,upgrades:{...village.upgrades},talked:[...village.talked],secret:village.secret,items:{...bag.items},gear:{...bag.gear},drops:bag.drops.map(d=>({...d})),serial:bag.serial,visited:[...visited],enemies:enemies.map(e=>({id:e.id,hp:e.hp,x:e.x,y:e.y,looted:!!e.looted})),hp:combat.hp,sp:combat.stamina}
+ return {version:5,madness:exportMadness(),journal:exportJournal(),dungeons:exportDungeons(),coins:village.coins,upgrades:{...village.upgrades},talked:[...village.talked],secret:village.secret,items:{...bag.items},gear:{...bag.gear},drops:bag.drops.map(d=>({...d})),serial:bag.serial,visited:[...visited],enemies:enemies.map(e=>({id:e.id,hp:e.hp,x:e.x,y:e.y,looted:!!e.looted})),hp:combat.hp,sp:combat.stamina}
 }
 const own=(o,k)=>Object.hasOwn(o,k),integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max,finite=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
 function validSave(s){
- if(!s||![1,2,3,4].includes(s.version)||!integer(s.coins,0,1000000)||typeof s.secret!=='boolean'||!s.items||!s.gear||!s.upgrades||Array.isArray(s.items)||Array.isArray(s.gear)||Array.isArray(s.upgrades))return false;
+ if(!s||![1,2,3,4,5].includes(s.version)||!integer(s.coins,0,1000000)||typeof s.secret!=='boolean'||!s.items||!s.gear||!s.upgrades||Array.isArray(s.items)||Array.isArray(s.gear)||Array.isArray(s.upgrades))return false;
  if(!Object.entries(s.items).every(([id,n])=>own(ITEMS,id)&&integer(n,1,999)))return false;
  for(const slot of ['weapon','armor','relic']){const id=s.gear[slot];if(slot==='relic'&&id===null)continue;if(!own(ITEMS,id)||ITEMS[id].slot!==slot||!s.items[id])return false}
  if(Object.keys(s.gear).length!==3||!Object.entries(s.upgrades).every(([id,n])=>own(ITEMS,id)&&ITEMS[id].slot==='weapon'&&s.items[id]&&integer(n,1,2)))return false;
  if(!Array.isArray(s.talked)||!s.talked.every(id=>villagers.some(n=>n.id===id))||!Array.isArray(s.visited)||s.visited.length>4||new Set(s.visited).size!==s.visited.length||!s.visited.every(i=>integer(i,0,3)))return false;
  if(!Array.isArray(s.enemies)||s.enemies.length!==6||!s.enemies.every((e,i)=>e&&e.id===i&&integer(e.hp,0,[72,72,48,48,96,84][i])&&finite(e.x,.7,N-.7)&&finite(e.y,.7,N-.7)&&!surfaceBlocked(e.x,e.y)&&e.y<19&&typeof e.looted==='boolean'&&e.looted===(e.hp===0)))return false;
  if(!integer(s.serial,0,10000)||!Array.isArray(s.drops)||s.drops.length>100||new Set(s.drops.map(d=>d?.uid)).size!==s.drops.length||!s.drops.every(d=>d&&own(ITEMS,d.id)&&integer(d.n,1,999)&&integer(d.uid,1,s.serial)&&finite(d.x,.7,N-.7)&&finite(d.y,.7,N-.7)&&!surfaceBlocked(d.x,d.y)))return false;
- return finite(s.hp,1,125)&&finite(s.sp,0,120)&&(s.version===1||validDungeons(s.dungeons,s.serial))&&(s.version<3||validJournal(s.journal))&&(s.version!==4||validMadness(s.madness))
+ return finite(s.hp,1,130)&&finite(s.sp,0,120)&&(s.version===1||validDungeons(s.dungeons,s.serial))&&(s.version<3||validJournal(s.journal))&&(s.version<4||validMadness(s.madness))
 }
 function readSave(){try{const raw=storage()?.getItem(SAVE_KEY);if(!raw)return null;const s=JSON.parse(raw);return validSave(s)?s:null}catch(e){return null}}
 function refreshContinue(){const s=readSave();$('continueGame').disabled=!s;$('saveStatus').textContent=s?'O altar guarda um despertar anterior.':'Nenhum repouso registrado.'}

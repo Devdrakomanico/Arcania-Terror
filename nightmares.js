@@ -1,6 +1,9 @@
 
 'use strict';
 const BESTIARY=Object.freeze({
+ saint:{name:'O Santo Oco',hp:360,damage:26,speed:1.4,detect:9,range:1.5,reach:2,wind:.85,recover:1.2,death:'O Santo Oco já não responde às preces.'},
+ voidmother:{name:'A Mãe do Vazio',hp:420,damage:29,speed:1.6,detect:9,range:1.5,reach:2,wind:.8,recover:1.1,death:'As lembranças retornam ao silêncio.'},
+ king:{name:'O Rei Esquecido',hp:520,damage:34,speed:1.7,detect:10,range:1.55,reach:2.1,wind:.8,recover:1.05,death:'A coroa caiu. O ciclo, contudo, permanece.'},
  acolyte:{name:'Acólito de Ossos',hp:62,damage:16,speed:2.05,detect:5,range:1.2,reach:1.6,wind:.48,recover:.85,death:'Os ossos perderam sua voz.'},
  sentinel:{name:'Sentinela Profana',hp:112,damage:27,speed:1.35,detect:5,range:1.4,reach:1.9,wind:.86,recover:1.1,death:'A vigília terminou.'},
  warden:{name:'O Guardião do Sacrifício',hp:240,damage:34,speed:1.55,detect:9,range:1.5,reach:2,wind:.9,recover:1.2,death:'O Guardião caiu. A câmara está em silêncio.'},
@@ -17,7 +20,7 @@ function spawnCreatures(){
 function resetNightmare(){Object.assign(nightmare,{observer:null,t:0,next:18,bell:0,captionTime:0,seen:0,events:0});$('omen').hidden=true;$('omen').textContent=''}
 function omen(text,seconds=5){nightmare.captionTime=seconds;$('omen').textContent=text;$('omen').hidden=false}
 function tickEnemy(e,dt){
- if(e.type==='warden'&&tickWarden(e,dt))return;if(e.hp>0&&inRefuge(player)){e.state='idle';e.time=0;e.route=[];e.routeTime=0;return}const s=BESTIARY[e.type];e.hit=Math.max(0,e.hit-dt);if(e.hp<=0)return;e.time-=dt;const d=dist(e,player);
+ if(isGod(e)&&tickGod(e,dt))return;if(e.type==='warden'&&tickWarden(e,dt))return;if(e.hp>0&&inRefuge(player)){e.state='idle';e.time=0;e.route=[];e.routeTime=0;return}const s=BESTIARY[e.type];e.hit=Math.max(0,e.hit-dt);if(e.hp<=0)return;e.time-=dt;const d=dist(e,player);
  if(e.state==='stagger'||e.state==='recover'){if(e.time<=0)e.state='chase';return}
  if(e.state==='awaken'){if(e.time<=0){e.revealed=true;e.state='chase'}return}
  if(e.state==='lunge'){moveEntity(e,e.fx*6.2*dt,e.fy*6.2*dt);if(!e.lungeHit&&dist(e,player)<s.reach&&clearLine(e,player)){e.lungeHit=true;hurt(s.damage)}if(e.time<=0){e.state='recover';e.time=s.recover}return}
@@ -36,7 +39,7 @@ function tickNightmare(dt){
  if(nightmare.events%3===1&&spawnObserver())return;if(nightmare.events%3!==0){nightmare.bell=5;bellSound(sites[0]);omen('O sino toca, mas não há vento.')}else{omen('Os passos cessam quando você para.');spatialTone(player,36,.17)}
 }
 function drawCreature(e){
- if(['acolyte','sentinel','warden'].includes(e.type)){drawDungeonEnemy(e);return}if(e.type==='pilgrim'){drawEnemy(e);return}
+ if(isGod(e)){drawGod(e);return}if(['acolyte','sentinel','warden'].includes(e.type)){drawDungeonEnemy(e);return}if(e.type==='pilgrim'){drawEnemy(e);return}
  const p=project(e.x,e.y),x=p.x,y=p.y;if(x<-110||x>W+110||y<-70||y>H+120)return;
  ellipse(x,y,e.type==='crawler'?20:15,6,'#0b0a0ccc');
  if(e.hp<=0){path([[x-20,y],[x-10,y-8],[x+14,y-6],[x+22,y+3]],'#403136','#1a161a');ellipse(x-12,y-3,6,4,'#81756b');return}

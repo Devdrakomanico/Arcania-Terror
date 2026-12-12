@@ -6,6 +6,8 @@ const MIX_DEFAULTS={master:65,music:45,ambience:55,sfx:70};
 const mix={...MIX_DEFAULTS};
 const soundscape={profile:null,beat:0,step:0,heart:0,air:0,phrase:0,intensity:0,returnMode:'menu'};
 const SCORES={
+ hollow:{root:44,notes:[0,6,7,1],beat:2,air:.12,choir:.27},voidhall:{root:38.9,notes:[0,1,8,3],beat:1.8,air:.24,choir:.2},throne:{root:36.7,notes:[0,7,6,1],beat:1.7,air:.16,choir:.26},
+ saint:{root:55,notes:[0,6,12,1],beat:.94,air:.15,choir:.35},voidmother:{root:43.65,notes:[0,1,3,8],beat:.82,air:.24,choir:.25},king:{root:36.7,notes:[0,6,0,7,1,12],beat:.64,air:.13,choir:.32},
  refuge:{root:55,notes:[0,7,12,3],beat:2.8,air:.12,choir:.08},
  surface:{root:49,notes:[0,6,12,1],beat:2.4,air:.22,choir:.1},
  catacomb:{root:43.65,notes:[0,7,1,8],beat:2.2,air:.15,choir:.14},
@@ -50,7 +52,7 @@ function bellSound(p){const {pan,falloff}=positionAudio(p);for(const [freq,volum
 function whisperSound(p){const {pan,falloff}=positionAudio(p);emitVoice('ambience',{noise:true,filter:1250,q:3,duration:.85,attack:.18,volume:.14*falloff,pan});emitVoice('ambience',{noise:true,filter:640,q:4,duration:1.1,attack:.3,volume:.09*falloff,pan:-pan*.5})}
 function combatSound(kind,p){const {pan,falloff}=positionAudio(p);const o={pan,volume:.18*falloff};if(kind==='light'||kind==='heavy'||kind==='dodge'){emitVoice('sfx',{...o,noise:true,filter:kind==='heavy'?440:kind==='dodge'?700:1700,duration:kind==='heavy'?.33:.18,volume:.16});if(kind!=='dodge')emitVoice('sfx',{...o,type:'triangle',freq:kind==='heavy'?105:270,end:kind==='heavy'?48:100,duration:.2})}
  else{emitVoice('sfx',{...o,type:'triangle',freq:kind==='pulse'?58:kind==='kill'?95:130,end:kind==='pulse'?30:45,duration:kind==='pulse'?.75:.25});emitVoice('sfx',{...o,noise:true,filter:kind==='hurt'?210:kind==='pulse'?300:650,duration:.32,volume:.17*falloff})}}
-function currentScore(){if(inRefuge(player))return 'refuge';if(enemies.some(e=>e.type==='warden'&&e.hp>0&&e.state!=='idle'))return 'boss';if(enemies.some(e=>e.hp>0&&e.state!=='idle'&&dist(e,player)<6))return 'combat';return world.area}
+function currentScore(){if(inRefuge(player))return 'refuge';const god=enemies.find(e=>isGod(e)&&e.hp>0&&e.state!=='idle');if(god)return god.type;if(enemies.some(e=>e.type==='warden'&&e.hp>0&&e.state!=='idle'))return 'boss';if(enemies.some(e=>e.hp>0&&e.state!=='idle'&&dist(e,player)<6))return 'combat';return world.area}
 function scoreNote(p,index){const f=p.root*2**(p.notes[index%p.notes.length]/12);emitVoice('music',{freq:f,duration:p.beat*1.9,attack:p.beat*.35,volume:.12});emitVoice('music',{type:'triangle',freq:f*2.003,filter:520,duration:p.beat*1.6,attack:p.beat*.25,volume:.045});if(index%2===0){for(const [ratio,band] of [[2,650],[3,1050]])emitVoice('music',{type:'sawtooth',freq:f*ratio,filter:band,q:2.5,duration:p.beat*2.4,attack:p.beat*.65,volume:p.choir*.15})}}
 function footstep(){const underground=world.area!=='surface';emitVoice('sfx',{noise:true,filter:underground?1050:420,duration:underground?.13:.20,volume:.08,pan:0});if(underground)emitVoice('sfx',{freq:95,end:45,duration:.11,volume:.045,delay:.045})}
 function heartbeat(){for(const delay of [0,.16])emitVoice('ambience',{freq:64,end:35,duration:.15,volume:.09+(100-madness.value)*.001,delay})}

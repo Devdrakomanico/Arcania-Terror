@@ -14,3 +14,5 @@
 #sanity{accent-color:#9578ac}.vitals #sanity::-webkit-progress-value{background:linear-gradient(90deg,#49334f,#ab8cbe)}.vitals #sanity::-moz-progress-bar{background:#9875ab}#sanityState{font-size:.72em;color:#c0a6cf}#whisper{max-width:86%;padding:.45em 1em;background:#19131fdc;border:1px solid #67516f;font-size:clamp(10px,1.45vw,16px);color:#d1bdd9;font-style:italic}#hud.corrupted .hudtop>div:first-child{border-left-color:#a278b0;box-shadow:inset 0 0 15px #63466d33}#hud.corrupted #sanityState{color:#dfb7e6;letter-spacing:.04em}#menuEffects{font-size:clamp(9px,1.2vw,14px);padding:.35em 1em}
 
 #audioSettings{gap:3%}.audioSliders{display:grid;grid-template-columns:1fr;gap:6px;max-width:620px;width:100%;margin:0 auto}.audioSliders label{display:flex;justify-content:space-between;color:#c8b59e;font-size:clamp(10px,1.5vw,16px)}.audioSliders input{width:100%;accent-color:#a07b9c}#audioStatus{font-size:clamp(10px,1.4vw,15px);color:#bda88f}#menuAudio{font-size:clamp(9px,1.2vw,14px);padding:.35em 1em}#menu{gap:clamp(3px,.7vw,8px)}#pause{gap:clamp(3px,.7vw,8px)}
+
+#bossPhase{color:#d3b99a;font-size:.9em;margin:.15em 0}#bossHud label{font-weight:bold}
