@@ -49,7 +49,7 @@ function blocked(x,y){return x<.7||y<.7||x>N-.7||y>N-.7||props.some(p=>p.solid&&
 function update(dt){elapsed+=dt;tickCombat(dt);if(mode!=='play')return;let sx=0,sy=0;
  if(keys.has('a')||keys.has('arrowleft'))sx--;if(keys.has('d')||keys.has('arrowright'))sx++;
  if(keys.has('w')||keys.has('arrowup'))sy--;if(keys.has('s')||keys.has('arrowdown'))sy++;
- player.moving=!!(sx||sy)&&!combat.attack&&!combat.dodge;if(player.moving){let dx=sx+sy,dy=sy-sx;const mag=Math.hypot(dx,dy);dx/=mag;dy/=mag;combat.face={x:dx,y:dy};const speed=keys.has('shift')&&combat.stamina>8?4:2.8;if(speed===4)combat.stamina=Math.max(0,combat.stamina-dt*13);const nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;player.dir=sx||player.dir;player.walk+=dt*(speed*3.6)}
+ player.moving=!!(sx||sy)&&!combat.attack&&!combat.dodge;if(player.moving){let dx=sx+sy,dy=sy-sx;const mag=Math.hypot(dx,dy);dx/=mag;dy/=mag;combat.face={x:dx,y:dy};const speed=keys.has('shift')&&combat.stamina>8?4:2.8;if(speed===4){combat.stamina=Math.max(0,combat.stamina-dt*13);combat.regenDelay=.65;}const nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;player.dir=sx||player.dir;player.walk+=dt*(speed*3.6)}
  const target=targetCamera(),a=1-Math.exp(-dt*8);camera.x+=(target.x-camera.x)*a;camera.y+=(target.y-camera.y)*a;
  noticeTime=Math.max(0,noticeTime-dt);$('notice').textContent=noticeTime>0?notice:'';$('notice').hidden=noticeTime<=0;
  const n=nearest();$('prompt').hidden=n.d>1.65;$('prompt').textContent='[E] '+n.s.name+(visited.has(n.i)?' · investigado':'');
