@@ -25,14 +25,14 @@ function openAudioSettings(){if(!['menu','pause'].includes(mode))return;soundsca
 function closeAudioSettings(){if(mode==='audioSettings')setMode(soundscape.returnMode)}
 function applyMix(){if(!audio)return;const t=audio.ac.currentTime;audio.master.gain.setTargetAtTime(mode==='play'&&!muted?mix.master/100*.55:0,t,.12);for(const k of ['music','ambience','sfx'])audio.buses[k].gain.setTargetAtTime(mix[k]/100,t,.08)}
 function stopVoices(){if(!audio)return;const t=audio.ac.currentTime;for(const v of [...audio.voices]){try{v.gain.gain.cancelScheduledValues(t);v.gain.gain.setTargetAtTime(.0001,t,.025);v.source.stop(t+.10)}catch(e){}}}
-function syncAudioMode(){applyMix();if(audio&&(mode!=='play'||muted)){stopVoices();resetSoundscape()}}
+function syncAudioMode(){if(mode==='play'&&!muted){soundStart();return}applyMix();if(audio){stopVoices();resetSoundscape()}}
 function soundStart(){try{
- if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('audioStatus').textContent='Áudio indisponível neste navegador.';return}const ac=new AC(),master=ac.createGain(),compressor=ac.createDynamicsCompressor();master.gain.value=0;compressor.threshold.value=-15;compressor.knee.value=20;compressor.ratio.value=4;compressor.attack.value=.01;compressor.release.value=.25;master.connect(compressor);compressor.connect(ac.destination);const buses={};for(const k of ['music','ambience','sfx']){const b=ac.createGain();b.gain.value=mix[k]/100;b.connect(master);buses[k]=b}
+ if(!audio||audio.ac.state==='closed'){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('audioStatus').textContent='Áudio indisponível neste navegador.';return}const ac=new AC(),master=ac.createGain(),compressor=ac.createDynamicsCompressor();master.gain.value=0;compressor.threshold.value=-15;compressor.knee.value=20;compressor.ratio.value=4;compressor.attack.value=.01;compressor.release.value=.25;master.connect(compressor);compressor.connect(ac.destination);const buses={};for(const k of ['music','ambience','sfx']){const b=ac.createGain();b.gain.value=mix[k]/100;b.connect(master);buses[k]=b}
  const noise=ac.createBuffer(1,Math.floor(ac.sampleRate*2),ac.sampleRate),samples=noise.getChannelData(0);let z=0;for(let i=0;i<samples.length;i++){z=.92*z+.08*(Math.random()*2-1);samples[i]=z*2}
  audio={ac,master,buses,noise,voices:new Set()}}
- const pending=audio.ac.resume();if(pending?.catch)pending.catch(()=>{$('audioStatus').textContent='O navegador bloqueou o áudio. Tente retomar o jogo.'});applyMix();
+ if(audio.ac.state!=='running'&&!audio.resuming){const engine=audio;const pending=engine.ac.resume();if(pending?.then){engine.resuming=true;pending.then(()=>{engine.resuming=false;$('audioStatus').textContent='Áudio disponível.';if(audio===engine){resetSoundscape();applyMix()}}).catch(()=>{engine.resuming=false;$('audioStatus').textContent='O navegador bloqueou o áudio. Tente retomar o jogo.'})}}applyMix();
  }catch(e){$('audioStatus').textContent='Não foi possível iniciar o áudio. O jogo continua sem som.'}}
-function canVoice(bus){return !!audio&&mode==='play'&&!muted&&mix.master>0&&mix[bus]>0&&audio.voices.size<48&&audio.ac.state!=='suspended'&&audio.ac.state!=='closed'}
+function canVoice(bus){return !!audio&&mode==='play'&&!muted&&mix.master>0&&mix[bus]>0&&audio.voices.size<48&&audio.ac.state==='running'}
 function emitVoice(bus,opt){
  if(!canVoice(bus))return false;const {ac}=audio,t=ac.currentTime,delay=opt.delay||0,start=t+delay,duration=opt.duration||.4,vol=clamp(opt.volume||.1,.001,.35);
  let source,gain,filter,pan;try{
@@ -55,7 +55,7 @@ function scoreNote(p,index){const f=p.root*2**(p.notes[index%p.notes.length]/12)
 function footstep(){const underground=world.area!=='surface';emitVoice('sfx',{noise:true,filter:underground?1050:420,duration:underground?.13:.20,volume:.08,pan:0});if(underground)emitVoice('sfx',{freq:95,end:45,duration:.11,volume:.045,delay:.045})}
 function heartbeat(){for(const delay of [0,.16])emitVoice('ambience',{freq:64,end:35,duration:.15,volume:.09+(100-madness.value)*.001,delay})}
 function tickSoundscape(dt,moved=0){
- if(!audio||muted||mode!=='play')return;const id=currentScore(),p=SCORES[id]||SCORES.surface;if(soundscape.profile!==id){soundscape.profile=id;soundscape.beat=0;soundscape.phrase=0;soundscape.air=0}
+ if(!audio||muted||mode!=='play'||audio.ac.state!=='running')return;const id=currentScore(),p=SCORES[id]||SCORES.surface;if(soundscape.profile!==id){soundscape.profile=id;soundscape.beat=0;soundscape.phrase=0;soundscape.air=0}
  soundscape.beat-=dt;soundscape.air-=dt;soundscape.heart-=dt;
  if(soundscape.beat<=0){scoreNote(p,soundscape.phrase++);soundscape.beat=p.beat}
  if(soundscape.air<=0){emitVoice('ambience',{noise:true,filter:id==='refuge'?310:180+Math.random()*350,q:.7,duration:3.4,attack:1.2,volume:p.air*.3,pan:Math.random()*.8-.4});soundscape.air=3.6+Math.random()*1.8}

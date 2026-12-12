@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.9 — A Sinfonia do Abismo. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.9.1 — A Sinfonia do Abismo. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -38,6 +38,9 @@ Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, pr
 
 ## V0.9 — Áudio dinâmico
 `audio.js`: trilha procedural original via Web Audio, sete perfis (refúgio, superfície, três masmorras, combate e chefe), texturas de coro sintetizado, ruído filtrado, sino, sussurros não verbais, passos dependentes de distância percorrida e superfície, batimentos abaixo de 55 de lucidez e efeitos de combate. Quatro volumes independentes e mute persistidos em localStorage à parte do checkpoint v4. Áudio inicia após gesto de jogo; pausa, menus e mute silenciam e encerram vozes. Limite de 48 vozes simultâneas, limpeza de nós após reprodução, ruído compartilhado e compressor de saída. Sem arquivos externos. Use volume confortável. Sons sintetizados não são gravações de vozes humanas.
+
+### Revisão de estabilidade V0.9.1
+A retomada após pausa ou interrupção do navegador reativa o contexto de áudio quando necessário, sem iniciar um segundo contexto enquanto o anterior estiver ativo. Se o contexto for fechado, ele é recriado no próximo gesto de entrada no jogo. O agendamento sonoro é interrompido enquanto o contexto não estiver em execução. A preferência de mute impede inicialização até o jogador reativar o som.
 
 ## Limites da V0.9
 Arte procedural provisória; classes e final da campanha ainda não implementados. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
