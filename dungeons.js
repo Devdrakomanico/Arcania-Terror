@@ -1,0 +1,52 @@
+
+'use strict';
+const WORLD_MAPS={
+ catacomb:{name:'Catacumbas dos Esquecidos',rooms:[[9,3,15,22],[4,5,10,10],[14,12,20,17]],entry:{x:12.5,y:21.5},exit:{x:12.5,y:4.5},next:'crypt',foes:[['acolyte',12.5,15.5],['acolyte',7.5,8.5],['sentinel',17.5,14.5]],chest:{x:6.5,y:6.5,id:'cryptblade',secret:true},trap:{x:12.5,y:11.5},lamps:[[11.5,20.5],[13.5,12.5],[6.5,7.5],[18.5,15.5],[11.5,5.5]]},
+ crypt:{name:'Cripta dos Falsos Santos',rooms:[[10,3,14,22],[4,4,20,9],[5,12,19,17]],entry:{x:12.5,y:21.5},exit:{x:12.5,y:4.5},next:'sacrifice',foes:[['sentinel',9.5,14.5],['acolyte',16.5,14.5],['sentinel',12.5,7.5]],chest:{x:18.5,y:6.5,id:'boneplate',secret:true},trap:{x:12.5,y:10.5},lamps:[[11.5,20.5],[7.5,13.5],[17.5,15.5],[6.5,6.5],[18.5,7.5]]},
+ sacrifice:{name:'Câmara do Sacrifício',rooms:[[10,15,14,22],[5,4,19,16]],entry:{x:12.5,y:21.5},exit:null,next:null,foes:[['warden',12.5,9.5]],chest:{x:12.5,y:5.5,id:'tonic',secret:false},trap:null,lamps:[[11.5,20.5],[6.5,6.5],[18.5,6.5],[6.5,14.5],[18.5,14.5]]}
+};
+const world={area:'surface',surface:null,states:{},trapTime:0};
+const surfaceGate={x:12.5,y:5.5,label:'Descer pela capela',to:'catacomb'};
+function dungeonFloor(id,x,y){const m=WORLD_MAPS[id];return !!m&&m.rooms.some(([a,b,c,d])=>x>=a+.18&&x<=c+1-.18&&y>=b+.18&&y<=d+1-.18)}
+function surfaceBlocked(x,y){const p=world.surface?.props||props;return x<.7||y<.7||x>N-.7||y>N-.7||p.some(o=>o.solid&&Math.hypot(o.x-x,o.y-y)<(o.type==='chapel'?.92:o.type==='house'?.8:.49))}
+function replaceArray(a,b){a.splice(0,a.length,...b)}
+function resetWorld(){if(!world.surface)world.surface={props:[...props],tiles:[...tiles],lamps:[...lamps]};replaceArray(props,world.surface.props);replaceArray(tiles,world.surface.tiles);replaceArray(lamps,world.surface.lamps);world.area='surface';world.states={};world.trapTime=0}
+function buildDungeon(id){const m=WORLD_MAPS[id];props.length=tiles.length=lamps.length=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const floor=dungeonFloor(id,x+.5,y+.5);if(floor||[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>dungeonFloor(id,x+.5+dx,y+.5+dy)))tiles.push({x,y,kind:floor?'stone':'wall',r:rand(x,y)})}
+ for(const [x,y] of m.lamps){lamps.push({x,y});props.push({x,y,type:'lamp',r:0,solid:false})}
+}
+function spawnDungeon(id){const m=WORLD_MAPS[id];return m.foes.map(([type,x,y],i)=>({type,x,y,id:i,creature:true,hp:BESTIARY[type].hp,maxHp:BESTIARY[type].hp,state:'idle',time:0,step:0,fx:0,fy:1,hit:0,route:[],routeTime:0,revealed:true,homeX:x,homeY:y,lungeHit:false,looted:false,bossClock:0,pulseX:x,pulseY:y}))}
+function areaState(id){return world.states[id]||(world.states[id]={enemies:id==='surface'?[]:spawnDungeon(id),drops:[],stains:[],chest:false})}
+function switchArea(id,spawn){if(mode!=='play'||combat.attack||combat.dodge||!['surface',...Object.keys(WORLD_MAPS)].includes(id))return false;
+ const old=areaState(world.area);old.enemies=[...enemies];old.drops=[...bag.drops];old.stains=[...stains];world.area=id;
+ if(id==='surface'){replaceArray(props,world.surface.props);replaceArray(tiles,world.surface.tiles);replaceArray(lamps,world.surface.lamps)}else buildDungeon(id);
+ const s=areaState(id);replaceArray(enemies,s.enemies);bag.drops=[...s.drops];replaceArray(stains,s.stains);sparks.length=0;world.trapTime=0;keys.clear();player.moving=false;Object.assign(player,spawn);Object.assign(camera,targetCamera());combat.inv=Math.max(combat.inv,.5);resetNightmare();updateHud();combatHud();notice=id==='surface'?'Você voltou à superfície.':WORLD_MAPS[id].name;noticeTime=4;return true
+}
+function nearGate(){if(world.area==='surface')return dist(player,surfaceGate)<=1.3?surfaceGate:null;
+ const m=WORLD_MAPS[world.area],back={...m.entry,label:'Retornar',to:world.area==='catacomb'?'surface':world.area==='crypt'?'catacomb':'crypt'};
+ if(dist(player,back)<=1.3)return back;if(m.exit&&dist(player,m.exit)<=1.3)return {...m.exit,label:'Descer mais fundo',to:m.next,forward:true};return null
+}
+function dungeonChest(){if(world.area==='surface')return null;const c=WORLD_MAPS[world.area].chest;return dist(player,c)<=1.35?c:null}
+function interactDungeon(){
+ const gate=nearGate();if(world.area==='surface'&&gate&&!visited.has(2))return false;
+ if(gate){if(combat.attack||combat.dodge)return true;if(world.area==='surface'&&visited.size<4){notice='A porta exige os quatro vestígios.';noticeTime=4;return true}
+ if(gate.forward&&enemies.some(e=>e.hp>0)){notice='A passagem permanece selada pelas criaturas.';noticeTime=4;return true}
+ const id=gate.to,m=WORLD_MAPS[id],spawn=id==='surface'?{x:12.5,y:5.8}:gate.forward||world.area==='surface'?m.entry:m.exit||m.entry;switchArea(id,spawn);return true}
+ const c=dungeonChest();if(!c)return false;const s=areaState(world.area);if(s.chest){notice='O relicário está vazio.';noticeTime=3;return true}
+ if(world.area==='sacrifice'&&enemies.some(e=>e.hp>0)){notice='O relicário está selado pelo Guardião.';noticeTime=3;return true}
+ s.chest=true;dropItem(c.id,c.x,c.y,world.area==='sacrifice'?3:1);village.coins+=20;notice='Relicário revelado. Recolha a oferenda.';noticeTime=5;combatHud();return true
+}
+function dungeonPrompt(){const m=WORLD_MAPS[world.area],loot=nearestLoot(),gate=nearGate(),c=dungeonChest();$('areaName').textContent=m.name.toUpperCase();$('prompt').hidden=!loot&&!gate&&!c;$('prompt').textContent=loot?'[E] Recolher '+ITEMS[loot.id].name:gate?'[E] '+gate.label:c?'[E] '+(areaState(world.area).chest?'Relicário vazio':'Investigar relicário'):'';updateDungeonHud()}
+function updateDungeonHud(){const m=WORLD_MAPS[world.area],cleared=enemies.every(e=>!e.hp);$('areaName').textContent=m.name.toUpperCase();$('progress').textContent='Profundidade '+(Object.keys(WORLD_MAPS).indexOf(world.area)+1)+' / 3';$('objective').textContent=cleared?(m.next?'Passagem liberada.':'Guardião vencido. Recolha sua recompensa e retorne.'):'Derrote as criaturas para romper o selo.';const b=enemies.find(e=>e.type==='warden');$('bossHud').hidden=!b||!b.hp;$('bossHp').value=b?b.hp:0}
+function tickDungeon(dt){const m=WORLD_MAPS[world.area];world.trapTime+=dt;if(m.trap&&world.trapTime%3>2.35&&dist(player,m.trap)<.8){if(hurt(18)){notice='O piso profano despertou.';noticeTime=3}}}
+function tickWarden(e,dt){if(e.hp<=0)return false;if(e.state==='pulse'){e.time-=dt;if(e.time<=0){if(dist(player,{x:e.pulseX,y:e.pulseY})<2.7&&clearLine(e,player))hurt(e.hp<=120?38:28);e.state='recover';e.time=1.3;burst(e.x,e.y,'#a06e9c',25);spatialTone(e,38,.6)}return true}
+ if(e.state==='chase'&&dist(e,player)<5){e.bossClock+=dt;if(e.bossClock>(e.hp<=120?3:5)){e.bossClock=0;e.state='pulse';e.time=e.hp<=120?.8:1.15;e.pulseX=e.x;e.pulseY=e.y;return true}}return false}
+function drawDungeonTile(t){const p=project(t.x,t.y),x=p.x,y=p.y;if(x<-60||x>W+60||y<-70||y>H+60)return;const wall=t.kind==='wall',c=world.area==='sacrifice'?['#35262b','#2e2228','#3c2b30']:world.area==='crypt'?['#34323b','#2d2b34','#3b3841']:['#30332e','#2b2d29','#373a33'];path([[x,y],[x+24,y+12],[x,y+24],[x-24,y+12]],wall?'#101014':c[Math.floor(t.r*3)],'#161519',.8);if(wall){path([[x-24,y+12],[x,y+24],[x,y+3],[x-24,y-9]],'#25232a','#151419');path([[x,y+24],[x+24,y+12],[x+24,y-9],[x,y+3]],'#1b1a20','#121116');path([[x,y-21],[x+24,y-9],[x,y+3],[x-24,y-9]],'#454149','#201d24')}else if(t.r>.5)line(x-9,y+12,x+7,y+16,'#17161a',1)}
+function drawDungeonFloorFX(){const m=WORLD_MAPS[world.area];if(m.trap){const p=project(m.trap.x,m.trap.y),active=world.trapTime%3>2.35,warning=world.trapTime%3>1.65;ellipse(p.x,p.y,21,10,active?'#922f46':warning?'#795245':'#373039');for(let i=-2;i<=2;i++)line(p.x+i*6,p.y+3,p.x+i*6,p.y-(active?15:2),active?'#c8a4a2':'#675963',2)}}
+function drawDungeonObjects(){const m=WORLD_MAPS[world.area];for(const [p,active] of [[m.entry,true],[m.exit,enemies.every(e=>!e.hp)]]){if(!p)continue;const q=project(p.x,p.y);path([[q.x-20,q.y],[q.x-20,q.y-33],[q.x,q.y-48],[q.x+20,q.y-33],[q.x+20,q.y]],'#17151b',active?'#a18b65':'#633344',2);ellipse(q.x,q.y,19,7,active?'#85714966':'#7d263555')}
+ const c=m.chest,q=project(c.x,c.y),opened=areaState(world.area).chest;if(!c.secret||dist(player,c)<4||opened){path([[q.x-15,q.y],[q.x-15,q.y-13],[q.x+15,q.y-13],[q.x+15,q.y]],opened?'#30292c':'#70523c','#b0986c');line(q.x-14,q.y-8,q.x+14,q.y-8,'#b0986c',2)}
+}
+function drawDungeonEnemy(e){const p=project(e.x,e.y),x=p.x,y=p.y,b=e.type==='warden',size=b?1.65:e.type==='sentinel'?1.25:.9;ctx.save();ctx.translate(x,y);ctx.scale(size,size);ellipse(0,0,18,6,'#0c0b10');if(!e.hp){path([[-20,0],[-9,-8],[15,-5],[21,3]],'#40363d','#18151b');ctx.restore();return}const col=e.hit?'#b16c68':b?'#6e414f':e.type==='sentinel'?'#53515b':'#8d8275';path([[-13,-43],[12,-43],[18,-12],[-17,-12]],col,'#221b25');line(-8,-15,-10+Math.sin(e.step)*3,0,'#6b6262',5);line(8,-15,10-Math.sin(e.step)*3,0,'#6b6262',5);line(-13,-37,-24,-13,'#918478',5);line(13,-37,24,-13,'#918478',5);ellipse(0,-49,8,11,'#afa294');ellipse(-3,-50,2,3,'#301927');ellipse(3,-50,2,3,'#301927');if(b){path([[-9,-54],[-15,-67],[-3,-59],[3,-59],[15,-67],[9,-54]],'#8d7279','#372733');line(24,-13,32,-43,'#b9a19b',5)}if(e.state==='windup'){ctx.strokeStyle='#cf8c75';ctx.beginPath();ctx.ellipse(0,0,22,9,0,0,TAU);ctx.stroke()}ctx.restore();
+ if(e.state==='pulse'){const q=project(e.pulseX,e.pulseY);ctx.strokeStyle='#d88a9d';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(q.x,q.y,92,46,0,0,TAU);ctx.stroke()}if(e.state!=='idle'||e.hp<e.maxHp){ctx.fillStyle='#2d1923';ctx.fillRect(x-22,y-72*size,44,4);ctx.fillStyle='#b45b66';ctx.fillRect(x-22,y-72*size,44*e.hp/e.maxHp,4)}}
+function exportDungeons(){const out={};for(const id of Object.keys(WORLD_MAPS)){const s=world.states[id];if(s)out[id]={dead:s.enemies.filter(e=>!e.hp).map(e=>e.id),chest:s.chest,drops:s.drops.map(d=>({...d}))}}return out}
+function validDungeons(o,serial){if(!o||typeof o!=='object'||Array.isArray(o))return false;const uids=new Set();return Object.entries(o).every(([id,s])=>Object.hasOwn(WORLD_MAPS,id)&&s&&typeof s.chest==='boolean'&&Array.isArray(s.dead)&&new Set(s.dead).size===s.dead.length&&s.dead.every(i=>integer(i,0,WORLD_MAPS[id].foes.length-1))&&Array.isArray(s.drops)&&s.drops.length<=30&&s.drops.every(d=>{if(!d||!own(ITEMS,d.id)||!integer(d.n,1,999)||!integer(d.uid,1,serial)||uids.has(d.uid)||!finite(d.x,0,N)||!finite(d.y,0,N)||!dungeonFloor(id,d.x,d.y))return false;uids.add(d.uid);return true}))}
+function importDungeons(o){for(const [id,s] of Object.entries(o||{})){const state=areaState(id);state.chest=s.chest;state.drops=s.drops.map(d=>({...d}));for(const i of s.dead){Object.assign(state.enemies[i],{hp:0,state:'dead',looted:true})}}}

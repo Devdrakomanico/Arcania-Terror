@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.5 — A Vila dos Esquecidos. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.6 — As Masmorras Profanas. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -27,7 +27,10 @@ Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, pr
 ## V0.5 — Refúgio dos Esquecidos
 `village.js`: zona segura ao sul (y >= 19), quatro NPCs, óbolos, compra/venda, reforço de armas até +2, segredo único e altar. Pressione E perto de um NPC. O altar cura e salva um checkpoint versionado em localStorage; o menu e a tela de morte restauram o último repouso. Progresso após o repouso pode ser perdido. O save é local ao navegador/origem, sem nuvem; se o armazenamento estiver bloqueado, o jogo informa a falha. Arquivos antigos não têm save para migrar.
 
-## Limites da V0.5
-Arte procedural provisória; classes e masmorras ainda não implementadas. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+## V0.6 — Masmorras
+`dungeons.js`: três mapas conectados pela capela, após os quatro vestígios. E para atravessar portais, voltar ou investigar relicários. As duas primeiras passagens descendentes exigem eliminar os inimigos locais. Armadilhas cíclicas com aviso; Acólito, Sentinela e Guardião com ataque em área e segunda fase. Três novos equipamentos; relicários únicos. Retorne ao altar para gravar. Checkpoint v2 mantém inimigos mortos, relicários e loot de cada masmorra; inimigos vivos retornam com vida cheia após recarregar. Registros v1 continuam válidos.
 
-Próximo bloco: V0.6 — As Masmorras Profanas.
+## Limites da V0.6
+Arte procedural provisória; classes e narrativa expandida ainda não implementadas. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+
+Próximo bloco: V0.7 — O Grimório dos Mortos.
