@@ -19,7 +19,7 @@ function areaState(id){return world.states[id]||(world.states[id]={enemies:id===
 function switchArea(id,spawn){if(mode!=='play'||combat.attack||combat.dodge||!['surface',...Object.keys(WORLD_MAPS)].includes(id))return false;
  const old=areaState(world.area);old.enemies=[...enemies];old.drops=[...bag.drops];old.stains=[...stains];world.area=id;
  if(id==='surface'){replaceArray(props,world.surface.props);replaceArray(tiles,world.surface.tiles);replaceArray(lamps,world.surface.lamps)}else buildDungeon(id);
- const s=areaState(id);replaceArray(enemies,s.enemies);bag.drops=[...s.drops];replaceArray(stains,s.stains);sparks.length=0;world.trapTime=0;keys.clear();player.moving=false;Object.assign(player,spawn);Object.assign(camera,targetCamera());combat.inv=Math.max(combat.inv,.5);resetNightmare();updateHud();combatHud();notice=id==='surface'?'Você voltou à superfície.':WORLD_MAPS[id].name;noticeTime=4;return true
+ const s=areaState(id);replaceArray(enemies,s.enemies);bag.drops=[...s.drops];replaceArray(stains,s.stains);sparks.length=0;world.trapTime=0;keys.clear();player.moving=false;Object.assign(player,spawn);Object.assign(camera,targetCamera());combat.inv=Math.max(combat.inv,.5);resetNightmare();clearHallucinations();updateHud();combatHud();notice=id==='surface'?'Você voltou à superfície.':WORLD_MAPS[id].name;noticeTime=4;return true
 }
 function nearGate(){if(world.area==='surface')return dist(player,surfaceGate)<=1.3?surfaceGate:null;
  const m=WORLD_MAPS[world.area],back={...m.entry,label:'Retornar',to:world.area==='catacomb'?'surface':world.area==='crypt'?'catacomb':'crypt'};

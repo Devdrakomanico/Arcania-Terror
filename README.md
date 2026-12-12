@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.7 — O Grimório dos Mortos. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.8 — A Loucura de Arcania. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -33,7 +33,10 @@ Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, pr
 ## V0.7 — Narrativa e grimório
 `journal.js`: quatro missões com progresso derivado do mundo, recompensa única na Guardiã, oito documentos (quatro vestígios, diálogo do Esquecido, três páginas subterrâneas), oito registros de bestiário por encontro ou derrota, diálogos reativos. L abre o diário; E lê páginas próximas. Checkpoint v3 preserva documentos, registros e recompensas; v1/v2 continuam válidos, com reconstrução das descobertas comprováveis. O grimório pausa o jogo. A narrativa sugere um ciclo de memórias e despertares, sem ainda encerrar a história.
 
-## Limites da V0.7
+## V0.8 — Lucidez e alucinações
+`madness.js`: recurso fictício de lucidez de 0 a 100, quatro estados, desgaste por escuridão, ameaças próximas, dano, Observador e relíquias amaldiçoadas. Luz e refúgio recuperam lucidez; altar restaura totalmente. Aparições não causam dano, não entram no bestiário e não afetam colisão, loot ou controles. Um evento raro pode ocorrer abaixo de 25 de lucidez; sua ocorrência é registrada no save v4. Efeitos visuais reduzidos disponíveis no menu e pausa, respeitando a preferência de movimento reduzido do sistema. Mantém mensagens e mecânicas, remove fantasmas decorativos, variações novas de luz, vinheta e tremor de combate. Sem flashes rápidos ou interferência fora do jogo. Checkpoints v1–v3 continuam válidos.
+
+## Limites da V0.8
 Arte procedural provisória; classes e final da campanha ainda não implementados. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
 
-Próximo bloco: V0.8 — A Loucura de Arcania.
+Próximo bloco: V0.9 — A Sinfonia do Abismo.

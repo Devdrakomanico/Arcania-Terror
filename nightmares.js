@@ -32,7 +32,7 @@ function tickEnemy(e,dt){
  const f=unit(target.x-e.x,target.y-e.y,{x:0,y:0});e.fx=f.x;e.fy=f.y;let ax=0,ay=0;for(const other of enemies){if(other===e||other.hp<=0)continue;const dd=dist(e,other);if(dd>.001&&dd<.65){ax+=(e.x-other.x)/dd*(.65-dd);ay+=(e.y-other.y)/dd*(.65-dd)}}
  moveEntity(e,(f.x*s.speed+ax)*dt,(f.y*s.speed+ay)*dt);e.step+=dt*(e.type==='crawler'?15:9)
 }
-function spawnObserver(){for(let i=0;i<12;i++){const a=i*TAU/12+nightmare.events*.7,x=player.x+Math.cos(a)*4.6,y=player.y+Math.sin(a)*4.6;if(!blocked(x,y)&&clearLine(player,{x,y})){nightmare.observer={type:'observer',x,y,t:6};nightmare.seen++;recordCreature('observer');spatialTone(nightmare.observer,58,.24);return true}}return false}
+function spawnObserver(){for(let i=0;i<12;i++){const a=i*TAU/12+nightmare.events*.7,x=player.x+Math.cos(a)*4.6,y=player.y+Math.sin(a)*4.6;if(!blocked(x,y)&&clearLine(player,{x,y})){nightmare.observer={type:'observer',x,y,t:6};nightmare.seen++;changeSanity(-5);recordCreature('observer');spatialTone(nightmare.observer,58,.24);return true}}return false}
 function tickNightmare(dt){
  nightmare.t+=dt;nightmare.captionTime=Math.max(0,nightmare.captionTime-dt);if(!nightmare.captionTime)$('omen').hidden=true;nightmare.bell=Math.max(0,nightmare.bell-dt);
  const o=nightmare.observer;if(o){o.t-=dt;if(o.t<=0||dist(o,player)<2.4){nightmare.observer=null;omen('Você tem certeza de que havia alguém ali?',4)}}
