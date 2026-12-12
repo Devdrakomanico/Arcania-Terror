@@ -18,7 +18,7 @@ function spatialTone(source,f=72,volume=.33){
  try{const {ac,master}=audio,o=ac.createOscillator(),g=ac.createGain(),p=typeof ac.createStereoPanner==='function'?ac.createStereoPanner():null,d=dist(source,player);o.type='triangle';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*.68,ac.currentTime+.48);g.gain.setValueAtTime(Math.max(.001,volume/(1+d*.45)),ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.65);o.connect(g);if(p){p.pan.value=clamp(((source.x-player.x)-(source.y-player.y))/5,-1,1);g.connect(p).connect(master)}else g.connect(master);o.start();o.stop(ac.currentTime+.7)}catch(e){}
 }
 function tickEnemy(e,dt){
- const s=BESTIARY[e.type];e.hit=Math.max(0,e.hit-dt);if(e.hp<=0)return;e.time-=dt;const d=dist(e,player);
+ if(e.hp>0&&inRefuge(player)){e.state='idle';e.time=0;e.route=[];e.routeTime=0;return}const s=BESTIARY[e.type];e.hit=Math.max(0,e.hit-dt);if(e.hp<=0)return;e.time-=dt;const d=dist(e,player);
  if(e.state==='stagger'||e.state==='recover'){if(e.time<=0)e.state='chase';return}
  if(e.state==='awaken'){if(e.time<=0){e.revealed=true;e.state='chase'}return}
  if(e.state==='lunge'){moveEntity(e,e.fx*6.2*dt,e.fy*6.2*dt);if(!e.lungeHit&&dist(e,player)<s.reach&&clearLine(e,player)){e.lungeHit=true;hurt(s.damage)}if(e.time<=0){e.state='recover';e.time=s.recover}return}

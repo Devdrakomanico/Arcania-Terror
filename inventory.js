@@ -16,7 +16,7 @@ const ITEMS=Object.freeze({
 const RARITY={Comum:'#b5afa1',Incomum:'#8db58d',Rara:'#83a6cf',Amaldiçoada:'#c77acb'};
 const bag={items:{},gear:{weapon:'rust',armor:'shroud',relic:null},drops:[],selected:null,serial:0};
 function resetInventory(){bag.items={rust:1,shroud:1,tonic:2};bag.gear={weapon:'rust',armor:'shroud',relic:null};bag.drops=[];bag.selected=null;bag.serial=0}
-function gearStats(){const s={hp:100,sp:100,damage:1,incoming:1,cost:1,regen:1};for(const id of Object.values(bag.gear)){if(!id)continue;for(const [k,v] of Object.entries(ITEMS[id].mods||{}))s[k]+=v}return s}
+function gearStats(){const s={hp:100,sp:100,damage:1,incoming:1,cost:1,regen:1};for(const id of Object.values(bag.gear)){if(!id)continue;for(const [k,v] of Object.entries(ITEMS[id].mods||{}))s[k]+=v}s.damage+=(village.upgrades[bag.gear.weapon]||0)*.12;return s}
 function addItem(id,n=1){if(!ITEMS[id]||!Number.isInteger(n)||n<1)return false;bag.items[id]=(bag.items[id]||0)+n;return true}
 function dropItem(id,x,y,n=1){if(!ITEMS[id])return;const p=freeSpot(x,y);bag.drops.push({...p,id,n,uid:++bag.serial})}
 function dropEnemyLoot(e){if(e.looted)return;e.looted=true;const id=e.type==='pilgrim'?(e.id===0?'pilgrim':'thorn'):e.type==='crawler'?(e.id===2?'hide':'salt'):e.type==='hanged'?'marrow':'veil';dropItem(id,e.x,e.y);if(e.type==='pilgrim'||e.type==='mother')dropItem('tonic',e.x+.35,e.y+.35)}

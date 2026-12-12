@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.4 — Relíquias dos Condenados. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.5 — A Vila dos Esquecidos. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -14,7 +14,7 @@ WASD / setas: mover; Shift: correr; E: investigar; Esc: pausar; J / clique esque
 - `game.js`: mapa determinístico, projeção isométrica, colisões, câmera, renderização, iluminação, áudio e interação.
 
 ## Combate
-Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, preparação e recuperação; esquiva com invulnerabilidade breve; inimigos com perseguição, aviso de ataque e navegação por obstáculos; morte e reinício completo. O modo de pausa congela combate. Efeitos de câmera reduzidos com preferência de movimento reduzido.
+Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, preparação e recuperação; esquiva com invulnerabilidade breve; inimigos com perseguição, aviso de ataque e navegação por obstáculos; morte e retorno ao último repouso (ou reinício se não houver registro). O modo de pausa congela combate. Efeitos de câmera reduzidos com preferência de movimento reduzido.
 
 ## Bestiário e eventos V0.3
 - `nightmares.js`: quatro arquétipos de IA, seis criaturas com spawns seguros, aparição não hostil do Observador, sino e presságios temporizados, áudio estéreo posicional com fallback mono.
@@ -22,9 +22,12 @@ Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, pr
 - Observador desaparece por proximidade ou tempo, não conta como inimigo. Eventos atmosféricos não causam dano e só avançam em jogo.
 
 ## V0.4 — Inventário e loot
-`inventory.js`: 11 tipos de itens, quatro raridades, arma/armadura/relíquia, dois consumíveis, loot garantido por inimigo e por primeira investigação de vestígio. Equipamentos modificam vida e vigor máximos, dano, custo, mitigação e regeneração. Troca de equipamento não cura. A bolsa pausa o mundo. Loot tem prioridade sobre investigação quando próximo e visível. Progresso reinicia na morte/nova partida.
+`inventory.js`: 11 tipos de itens, quatro raridades, arma/armadura/relíquia, dois consumíveis, loot garantido por inimigo e por primeira investigação de vestígio. Equipamentos modificam vida e vigor máximos, dano, custo, mitigação e regeneração. Troca de equipamento não cura. A bolsa pausa o mundo. Loot tem prioridade sobre investigação quando próximo e visível. Nova partida reinicia o progresso em memória; o último repouso gravado permanece até ser substituído no altar.
 
-## Limites da V0.4
-Arte procedural provisória; classes e salvamento persistente ainda não implementados. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+## V0.5 — Refúgio dos Esquecidos
+`village.js`: zona segura ao sul (y >= 19), quatro NPCs, óbolos, compra/venda, reforço de armas até +2, segredo único e altar. Pressione E perto de um NPC. O altar cura e salva um checkpoint versionado em localStorage; o menu e a tela de morte restauram o último repouso. Progresso após o repouso pode ser perdido. O save é local ao navegador/origem, sem nuvem; se o armazenamento estiver bloqueado, o jogo informa a falha. Arquivos antigos não têm save para migrar.
 
-Próximo bloco: V0.5 — A Vila dos Esquecidos.
+## Limites da V0.5
+Arte procedural provisória; classes e masmorras ainda não implementadas. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+
+Próximo bloco: V0.6 — As Masmorras Profanas.
