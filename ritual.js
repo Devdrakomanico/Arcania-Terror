@@ -11,7 +11,7 @@ const ritual={choice:null,page:0,archive:new Set(),persisted:true};
 function resetRitual(){ritual.choice=null;ritual.page=0}
 function exportRitual(){return {choice:ritual.choice}}
 function validRitual(r,s){return !!r&&(r.choice===null||(Object.hasOwn(ENDINGS,r.choice)&&s.dungeons?.heart?.dead?.includes(0)&&(r.choice!=='release'||DOCUMENTS.every(d=>s.journal?.docs?.includes(d.id)))))}
-function importRitual(r){ritual.choice=r?.choice||null;ritual.page=0}
+function importRitual(r){ritual.choice=r?.choice||null;ritual.page=0;if(ritual.choice)ritual.archive.add(ritual.choice)}
 function refreshEndingMenu(){try{const raw=JSON.parse(storage()?.getItem(END_KEY)||'[]');if(Array.isArray(raw))for(const id of raw)if(Object.hasOwn(ENDINGS,id))ritual.archive.add(id)}catch(e){}$('archiveBtn').textContent='Finais descobertos: '+ritual.archive.size+' / 3'}
 function secretReady(){return DOCUMENTS.every(d=>journal.docs.has(d.id))}
 function ritualReady(){return world.area==='heart'&&defeatedArea('heart')&&['catacomb','crypt','sacrifice','hollow','voidhall','throne'].every(defeatedArea)&&visited.size===4}

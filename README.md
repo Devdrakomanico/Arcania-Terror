@@ -1,6 +1,6 @@
 # ARCANIA: TERROR
 
-V0.11 — O Último Ritual. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V1.0 — O Pesadelo Está Vivo. RPG de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
@@ -48,7 +48,13 @@ A retomada após pausa ou interrupção do navegador reativa o contexto de áudi
 ## V0.11 — O Último Ritual
 `ritual.js`: Coração do Altar após o Rei, chefe O Primeiro Despertar (650 HP) com três fases, anéis e círculos alternados, revelação do escriba, três finais (dois livres e um secreto com os 12 documentos), epílogos em páginas e créditos. A galeria de finais é persistida separadamente em localStorage; a escolha da campanha é gravada no altar do refúgio no checkpoint v6. O retorno após os créditos é um epílogo jogável; a escolha não pode ser repetida no mesmo despertar salvo. Checkpoints v1–v5 continuam válidos. Pode revisitar áreas para coletar páginas antes de escolher. O documento de origem também é revelado ao examinar o altar original.
 
-## Limites da V0.11
-Arte procedural provisória; classes ainda não implementadas; polimento visual, sonoro e testes reais de navegador pendentes. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+## V1.0 — O Pesadelo Está Vivo
+Acabamento: aparência de equipamento, detalhes de terreno, rastros de esquiva, números de dano, avisos visíveis após iluminação, apresentação dos chefes, menu e HUD revistos, guia de controles e três dificuldades. História: dano recebido ×0,65, regeneração ×1,30; Pesadelo: ×1; Condenado: dano recebido ×1,25, regeneração ×0,85. A dificuldade é uma preferência local, não altera checkpoint v6. Validação antes de sobrescrever checkpoint, correção da invulnerabilidade e da contagem de morte. Compatibilidade v1–v6.
 
-Próximo bloco: V1.0 — O Pesadelo Está Vivo.
+## Publicação
+Jogo estático sem dependências; publique a raiz em host HTTP estático ou GitHub Pages (main, /). Prefira servidor HTTP local; armazenamento em file:// depende do navegador. Execute `node tests/smoke.cjs` para testes com DOM/Canvas simulados. Antes de divulgar, teste em Chrome/Firefox, incluindo áudio, desempenho e campanha manual.
+
+## Limites da V1.0
+Arte e áudio procedurais; sem classes separadas ou multiplayer. Testes manuais de navegador e dificuldade pendentes. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+
+Campanha completa: 8 mapas, 5 chefes incluindo minichefe, 3 finais, 12 documentos e 7 missões. Drakomanico Games.

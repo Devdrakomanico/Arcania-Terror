@@ -14,7 +14,7 @@ const GOD_MAPS={
 };
 function isGod(e){return !!e&&Object.hasOwn(GODS,e.type)}
 function godPhase(e){return e.hp/e.maxHp<=.33?3:e.hp/e.maxHp<=.66?2:1}
-function showGodIntro(e){notice=BESTIARY[e.type].name+' — '+GODS[e.type].intro;noticeTime=7;recordCreature(e.type);spatialTone(e,45,.4)}
+function showGodIntro(e){notice=BESTIARY[e.type].name+' — '+GODS[e.type].intro;noticeTime=7;bossBanner(e);recordCreature(e.type);spatialTone(e,45,.4)}
 function startGodSpecial(e){
  const phase=godPhase(e),target={x:player.x,y:player.y},dir=unit(target.x-e.x,target.y-e.y);
  const special={kind:e.type,phase,origin:{x:e.x,y:e.y},target,dir,radius:0,zones:[],length:7,width:.75+phase*.15};
