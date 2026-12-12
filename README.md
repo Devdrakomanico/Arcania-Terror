@@ -1,12 +1,12 @@
 # ARCANIA: TERROR
 
-V0.6 — As Masmorras Profanas. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
+V0.7 — O Grimório dos Mortos. Protótipo de RPG de ação isométrico e terror psicológico, em PT-BR. Sem dependências externas.
 
 ## Executar
 Abra `index.html` após baixar o repositório, ou execute `python -m http.server 8000` na raiz e acesse `http://localhost:8000`.
 
 ## Controles
-WASD / setas: mover; Shift: correr; E: investigar; Esc: pausar; J / clique esquerdo: ataque leve; K / clique direito: ataque pesado; Espaço: esquiva. Mouse aponta a direção do ataque. I: inventário (pausa o jogo); Q: usar frasco; E: recolher loot ou investigar. Som ambiente opcional no menu de pausa. Encontre quatro vestígios na vila.
+WASD / setas: mover; Shift: correr; E: investigar; Esc: pausar; J / clique esquerdo: ataque leve; K / clique direito: ataque pesado; Espaço: esquiva. Mouse aponta a direção do ataque. I: inventário (pausa o jogo); L: grimório (pausa o jogo); Q: usar frasco; E: recolher loot ou investigar. Som ambiente opcional no menu de pausa. Encontre quatro vestígios na vila.
 
 ## Arquitetura
 - `index.html`: interface e estados de tela.
@@ -30,7 +30,10 @@ Seis criaturas hostis de quatro tipos; ataques com custo de vigor, direção, pr
 ## V0.6 — Masmorras
 `dungeons.js`: três mapas conectados pela capela, após os quatro vestígios. E para atravessar portais, voltar ou investigar relicários. As duas primeiras passagens descendentes exigem eliminar os inimigos locais. Armadilhas cíclicas com aviso; Acólito, Sentinela e Guardião com ataque em área e segunda fase. Três novos equipamentos; relicários únicos. Retorne ao altar para gravar. Checkpoint v2 mantém inimigos mortos, relicários e loot de cada masmorra; inimigos vivos retornam com vida cheia após recarregar. Registros v1 continuam válidos.
 
-## Limites da V0.6
-Arte procedural provisória; classes e narrativa expandida ainda não implementadas. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+## V0.7 — Narrativa e grimório
+`journal.js`: quatro missões com progresso derivado do mundo, recompensa única na Guardiã, oito documentos (quatro vestígios, diálogo do Esquecido, três páginas subterrâneas), oito registros de bestiário por encontro ou derrota, diálogos reativos. L abre o diário; E lê páginas próximas. Checkpoint v3 preserva documentos, registros e recompensas; v1/v2 continuam válidos, com reconstrução das descobertas comprováveis. O grimório pausa o jogo. A narrativa sugere um ciclo de memórias e despertares, sem ainda encerrar a história.
 
-Próximo bloco: V0.7 — O Grimório dos Mortos.
+## Limites da V0.7
+Arte procedural provisória; classes e final da campanha ainda não implementados. Teclado necessário. Não há acesso ao dispositivo, sustos externos ou coleta de dados.
+
+Próximo bloco: V0.8 — A Loucura de Arcania.

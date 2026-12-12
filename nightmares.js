@@ -26,13 +26,13 @@ function tickEnemy(e,dt){
  if(e.state==='awaken'){if(e.time<=0){e.revealed=true;e.state='chase'}return}
  if(e.state==='lunge'){moveEntity(e,e.fx*6.2*dt,e.fy*6.2*dt);if(!e.lungeHit&&dist(e,player)<s.reach&&clearLine(e,player)){e.lungeHit=true;hurt(s.damage)}if(e.time<=0){e.state='recover';e.time=s.recover}return}
  if(e.state==='windup'){if(e.time<=0){if(e.type==='crawler'){e.state='lunge';e.time=.30;e.lungeHit=false}else{const direction=unit(player.x-e.x,player.y-e.y);if(d<s.reach&&direction.x*e.fx+direction.y*e.fy>.10&&clearLine(e,player))hurt(s.damage);e.state='recover';e.time=s.recover}spatialTone(e,e.type==='hanged'?42:70)}return}
- if(e.state==='idle'){if(d>=s.detect||!clearLine(e,player))return;if(e.type==='mother'||e.type==='hanged'){e.state='awaken';e.time=e.type==='mother'?1.05:.75;omen(e.type==='mother'?'“Venha, filho. Aqui não dói.”':'Algo acima de você se moveu.');spatialTone(e,e.type==='mother'?165:48);return}e.state='chase';spatialTone(e,e.type==='crawler'?103:45)}
+ if(e.state==='idle'){if(d>=s.detect||!clearLine(e,player))return;recordCreature(e.type);if(e.type==='mother'||e.type==='hanged'){e.state='awaken';e.time=e.type==='mother'?1.05:.75;omen(e.type==='mother'?'“Venha, filho. Aqui não dói.”':'Algo acima de você se moveu.');spatialTone(e,e.type==='mother'?165:48);return}e.state='chase';spatialTone(e,e.type==='crawler'?103:45)}
  if(d<s.range&&clearLine(e,player)){const f=unit(player.x-e.x,player.y-e.y);e.fx=f.x;e.fy=f.y;e.state='windup';e.time=s.wind;return}
  let target=player;if(!clearLine(e,player)){e.routeTime-=dt;if(e.routeTime<=0){e.route=routeTo(e,player);e.routeTime=.7}while(e.route.length&&dist(e,e.route[0])<.15)e.route.shift();if(e.route.length)target=e.route[0];else return}
  const f=unit(target.x-e.x,target.y-e.y,{x:0,y:0});e.fx=f.x;e.fy=f.y;let ax=0,ay=0;for(const other of enemies){if(other===e||other.hp<=0)continue;const dd=dist(e,other);if(dd>.001&&dd<.65){ax+=(e.x-other.x)/dd*(.65-dd);ay+=(e.y-other.y)/dd*(.65-dd)}}
  moveEntity(e,(f.x*s.speed+ax)*dt,(f.y*s.speed+ay)*dt);e.step+=dt*(e.type==='crawler'?15:9)
 }
-function spawnObserver(){for(let i=0;i<12;i++){const a=i*TAU/12+nightmare.events*.7,x=player.x+Math.cos(a)*4.6,y=player.y+Math.sin(a)*4.6;if(!blocked(x,y)&&clearLine(player,{x,y})){nightmare.observer={type:'observer',x,y,t:6};nightmare.seen++;spatialTone(nightmare.observer,58,.24);return true}}return false}
+function spawnObserver(){for(let i=0;i<12;i++){const a=i*TAU/12+nightmare.events*.7,x=player.x+Math.cos(a)*4.6,y=player.y+Math.sin(a)*4.6;if(!blocked(x,y)&&clearLine(player,{x,y})){nightmare.observer={type:'observer',x,y,t:6};nightmare.seen++;recordCreature('observer');spatialTone(nightmare.observer,58,.24);return true}}return false}
 function tickNightmare(dt){
  nightmare.t+=dt;nightmare.captionTime=Math.max(0,nightmare.captionTime-dt);if(!nightmare.captionTime)$('omen').hidden=true;nightmare.bell=Math.max(0,nightmare.bell-dt);
  const o=nightmare.observer;if(o){o.t-=dt;if(o.t<=0||dist(o,player)<2.4){nightmare.observer=null;omen('Você tem certeza de que havia alguém ali?',4)}}
