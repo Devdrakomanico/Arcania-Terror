@@ -7,10 +7,10 @@ const GODS={
  king:{loot:'kingcrown',color:'#db8291',intro:'O último decreto ainda aguarda quem o cumpra.',attack:'Decreto da Ruína'}
 };
 const GOD_MAPS={
- heart:{name:'Coração do Altar',god:'echoheart',rooms:[[10,16,14,22],[4,3,20,17]],entry:{x:12.5,y:21.5},exit:null,next:null,foes:[['echoheart',12.5,10.5]],chest:{x:18.5,y:6.5,id:'tonic',secret:false},trap:null,lamps:[[11.5,20.5],[5.5,6.5],[19.5,6.5],[5.5,15.5],[19.5,15.5]],palette:['#39303c','#292531','#483341']},
  hollow:{name:'Santuário do Santo Oco',god:'saint',rooms:[[10,16,14,22],[5,4,19,17]],entry:{x:12.5,y:21.5},exit:{x:12.5,y:4.5},next:'voidhall',foes:[['saint',12.5,10.5]],chest:{x:18.5,y:6.5,id:'tonic',secret:false},trap:null,lamps:[[11.5,20.5],[6.5,6.5],[18.5,7.5],[6.5,15.5],[18.5,15.5]],palette:['#38352b','#302b24','#474035']},
  voidhall:{name:'Ventre do Vazio',god:'voidmother',rooms:[[10,16,14,22],[4,4,20,17]],entry:{x:12.5,y:21.5},exit:{x:12.5,y:4.5},next:'throne',foes:[['voidmother',12.5,10.5]],chest:{x:6.5,y:6.5,id:'tonic',secret:false},trap:null,lamps:[[11.5,20.5],[5.5,8.5],[19.5,8.5],[5.5,15.5],[19.5,15.5]],palette:['#332b3b','#292432','#413147']},
- throne:{name:'Trono dos Esquecidos',god:'king',rooms:[[10,16,14,22],[5,4,19,17]],entry:{x:12.5,y:21.5},exit:{x:12.5,y:4.5},next:'heart',foes:[['king',12.5,10.5]],chest:{x:18.5,y:6.5,id:'tonic',secret:false},trap:null,lamps:[[11.5,20.5],[6.5,6.5],[18.5,7.5],[6.5,15.5],[18.5,15.5]],palette:['#382930','#302329','#492e38']}
+ throne:{name:'Trono dos Esquecidos',god:'king',rooms:[[10,16,14,22],[5,4,19,17]],entry:{x:12.5,y:21.5},exit:{x:12.5,y:4.5},next:'heart',foes:[['king',12.5,10.5]],chest:{x:18.5,y:6.5,id:'tonic',secret:false},trap:null,lamps:[[11.5,20.5],[6.5,6.5],[18.5,7.5],[6.5,15.5],[18.5,15.5]],palette:['#382930','#302329','#492e38']},
+ heart:{name:'Coração do Altar',god:'echoheart',rooms:[[10,16,14,22],[4,3,20,17]],entry:{x:12.5,y:21.5},exit:null,next:null,foes:[['echoheart',12.5,10.5]],chest:{x:18.5,y:6.5,id:'tonic',secret:false},trap:null,lamps:[[11.5,20.5],[5.5,6.5],[19.5,6.5],[5.5,15.5],[19.5,15.5]],palette:['#39303c','#292531','#483341']}
 };
 function isGod(e){return !!e&&Object.hasOwn(GODS,e.type)}
 function godPhase(e){return e.hp/e.maxHp<=.33?3:e.hp/e.maxHp<=.66?2:1}
