@@ -31,7 +31,7 @@ function generate(){
 generate();
 function project(x,y,z=0){return {x:(x-y)*T/2-camera.x+W/2+shakeX,y:(x+y)*T/4-camera.y+H/2-z+shakeY}}
 function targetCamera(){return {x:(player.x-player.y)*T/2,y:(player.x+player.y)*T/4-15}}
-function reset(){resetCombat();player.x=12.5;player.y=21.5;player.dir=0;player.walk=0;player.moving=false;visited.clear();notice='Encontre os quatro vestígios de Arcania.';noticeTime=6;elapsed=0;Object.assign(camera,targetCamera());updateHud()}
+function reset(){resetCombat();resetNightmare();player.x=12.5;player.y=21.5;player.dir=0;player.walk=0;player.moving=false;visited.clear();notice='Encontre os quatro vestígios de Arcania.';noticeTime=6;elapsed=0;Object.assign(camera,targetCamera());updateHud()}
 function setMode(m){mode=m;keys.clear();$('menu').hidden=m!=='menu';$('pause').hidden=m!=='pause';$('hud').hidden=m!=='play';$('death').hidden=m!=='dead';if(m!=='play')player.moving=false;if(audio){audio.master.gain.setTargetAtTime(m==='play'&&!muted?.14:0,audio.ac.currentTime,.18)}}
 function start(){reset();setMode('play');soundStart()}
 function soundStart(){try{
@@ -46,7 +46,7 @@ function nearest(){return sites.map((s,i)=>({s,i,d:Math.hypot(s.x-player.x,s.y-p
 function interact(){if(mode!=='play')return;const n=nearest();if(n.d>1.65)return;visited.add(n.i);notice=n.s.text;noticeTime=9;tone(170+n.i*31);updateHud();if(visited.size===sites.length){notice+='  Os quatro vestígios foram revelados. Algo acordou.';noticeTime=13}}
 function updateHud(){$('progress').textContent=visited.size+' / '+sites.length+' vestígios';$('objective').textContent=visited.size===sites.length?'Você encontrou todos os vestígios.':'Investigue a vila silenciosa.'}
 function blocked(x,y){return x<.7||y<.7||x>N-.7||y>N-.7||props.some(p=>p.solid&&Math.hypot(p.x-x,p.y-y)<(p.type==='chapel'?.92:p.type==='house'?.8:.49))}
-function update(dt){elapsed+=dt;tickCombat(dt);if(mode!=='play')return;let sx=0,sy=0;
+function update(dt){elapsed+=dt;tickCombat(dt);if(mode!=='play')return;tickNightmare(dt);let sx=0,sy=0;
  if(keys.has('a')||keys.has('arrowleft'))sx--;if(keys.has('d')||keys.has('arrowright'))sx++;
  if(keys.has('w')||keys.has('arrowup'))sy--;if(keys.has('s')||keys.has('arrowdown'))sy++;
  player.moving=!!(sx||sy)&&!combat.attack&&!combat.dodge;if(player.moving){let dx=sx+sy,dy=sy-sx;const mag=Math.hypot(dx,dy);dx/=mag;dy/=mag;combat.face={x:dx,y:dy};const speed=keys.has('shift')&&combat.stamina>8?4:2.8;if(speed===4){combat.stamina=Math.max(0,combat.stamina-dt*13);combat.regenDelay=.65;}const nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;if(!blocked(nx,player.y))player.x=nx;if(!blocked(player.x,ny))player.y=ny;player.dir=sx||player.dir;player.walk+=dt*(speed*3.6)}
@@ -74,8 +74,8 @@ function drawProp(p){const q=project(p.x,p.y),x=q.x,y=q.y;if(x<-120||x>W+120||y<
 function drawPlayer(){const q=project(player.x,player.y),x=q.x,y=q.y,step=player.moving?Math.sin(player.walk)*5:0;ellipse(x,y+1,13,5,'#10100dbb');line(x-4,y-14,x-5+step,y-2,'#302f2b',5);line(x+4,y-14,x+5-step,y-2,'#39352f',5);path([[x-7,y-29],[x+7,y-29],[x+13,y-8],[x-12,y-8]],'#4a3b37','#141414');path([[x-8,y-29],[x-7,y-39],[x,y-44],[x+7,y-39],[x+8,y-29],[x,y-26]],'#302d2b','#706358');ellipse(x,y-34,4,5,'#9c8970');line(x-2,y-34,x+2,y-34,'#211d1b',1.5);const d=player.dir<0?-1:1;line(x+d*7,y-27,x+d*13,y-16,'#685a4b',4);line(x+d*12,y-16,x+d*19,y-29,'#b9a78b',2);line(x-d*7,y-27,x-d*13,y-18,'#6f6251',4);ellipse(x-d*13,y-17,3,5,'#ffcb7c')}
 function light(x,y,r,power,color){let g=sc.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(0,0,0,'+power+')');g.addColorStop(.45,'rgba(0,0,0,'+power*.72+')');g.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=g;sc.fillRect(x-r,y-r,r*2,r*2);if(color){ctx.globalCompositeOperation='screen';let cg=ctx.createRadialGradient(x,y,0,x,y,r*.75);cg.addColorStop(0,color);cg.addColorStop(1,'transparent');ctx.fillStyle=cg;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.globalCompositeOperation='source-over'}}
 function render(){ctx.fillStyle='#0d100e';ctx.fillRect(0,0,W,H);tiles.forEach(drawTile);drawStains();
- const drawables=props.concat(enemies,[{x:player.x,y:player.y,type:'player'}]).sort((a,b)=>(a.x+a.y)-(b.x+b.y));drawables.forEach(p=>p.type==='player'?drawFighter():p.type==='pilgrim'?drawEnemy(p):drawProp(p));
- drawCombatFX();sites.forEach((s,i)=>{if(visited.has(i))return;const p=project(s.x,s.y);if(Math.hypot(s.x-player.x,s.y-player.y)<5){ellipse(p.x,p.y-5+Math.sin(clock*2+i)*3,2,2,'#b79b70')}});
+ const drawables=props.concat(enemies,nightmare.observer?[nightmare.observer]:[],[{x:player.x,y:player.y,type:'player'}]).sort((a,b)=>(a.x+a.y)-(b.x+b.y));drawables.forEach(p=>p.type==='player'?drawFighter():p.type==='observer'?drawObserver(p):p.creature?drawCreature(p):drawProp(p));
+ drawCombatFX();drawAnomalies();sites.forEach((s,i)=>{if(visited.has(i))return;const p=project(s.x,s.y);if(Math.hypot(s.x-player.x,s.y-player.y)<5){ellipse(p.x,p.y-5+Math.sin(clock*2+i)*3,2,2,'#b79b70')}});
  sc.globalCompositeOperation='source-over';sc.clearRect(0,0,W,H);sc.fillStyle='rgba(5,7,12,.82)';sc.fillRect(0,0,W,H);sc.globalCompositeOperation='destination-out';
  const pp=project(player.x,player.y);light(pp.x,pp.y-19,155+Math.sin(clock*4)*3,.98,'rgba(143,86,35,.12)');lamps.forEach(l=>{const p=project(l.x,l.y);light(p.x,p.y-30,91+Math.sin(clock*7+l.x)*5,.83,'rgba(180,96,32,.10)')});sc.globalCompositeOperation='source-over';ctx.drawImage(shade,0,0);
  for(let i=0;i<12;i++){const x=((i*113+clock*(7+i%3))%(W+240))-120,y=80+(i*71)%430,r=90+i%4*36;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(123,135,123,.045)');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
@@ -92,12 +92,12 @@ const ATTACKS={light:{cost:12,wind:.10,total:.34,damage:24,range:1.8,arc:.05},he
 function resetCombat(){
  Object.assign(combat,{hp:100,stamina:100,face:{x:-.707,y:-.707},attack:null,dodge:null,inv:0,hurt:0,shake:0,kills:0,regenDelay:0});
  enemies.length=sparks.length=stains.length=0;shakeX=shakeY=0;
- [[12.5,17.2],[10.5,12.5],[12.5,7.5]].forEach(([x,y],i)=>enemies.push({type:'pilgrim',id:i,x,y,homeX:x,homeY:y,hp:72,maxHp:72,state:'idle',time:0,step:0,fx:0,fy:1,hit:0,route:[],routeTime:0}));
+ spawnCreatures();
  combatHud();
 }
 function combatHud(){
  $('hp').value=combat.hp;$('sp').value=combat.stamina;$('hpText').textContent=Math.ceil(combat.hp)+' / 100';$('spText').textContent=Math.floor(combat.stamina)+' / 100';
- $('kills').textContent='Peregrinos vencidos: '+combat.kills+' / '+enemies.length;
+ $('kills').textContent='Criaturas vencidas: '+combat.kills+' / '+enemies.length;
 }
 function unit(x,y,fallback=combat.face){const m=Math.hypot(x,y);return m>.001?{x:x/m,y:y/m}:{...fallback}}
 function inputDir(){const sx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft')),sy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));return unit(sx+sy,sy-sx)}
@@ -112,20 +112,13 @@ function moveEntity(e,dx,dy){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.16)
 function burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*TAU,s=.5+Math.random()*2.7;sparks.push({x,y,z:12+Math.random()*18,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:15+Math.random()*30,life:.25+Math.random()*.5,color})}if(sparks.length>180)sparks.splice(0,sparks.length-180)}
 function stain(x,y){stains.push({x,y,r:5+Math.random()*7});if(stains.length>60)stains.shift()}
 function land(a){for(const e of enemies){if(e.hp<=0||dist(e,player)>a.range||!clearLine(player,e))continue;const d=unit(e.x-player.x,e.y-player.y);if(d.x*a.face.x+d.y*a.face.y<a.arc)continue;
- e.hp=Math.max(0,e.hp-a.damage);e.hit=.2;e.state=e.hp?'stagger':'dead';e.time=e.hp?.24:0;moveEntity(e,d.x*.29,d.y*.29);burst(e.x,e.y,'#992d39',a.kind==='heavy'?22:12);stain(e.x,e.y);combat.shake=Math.max(combat.shake,a.kind==='heavy'?6:3);tone(e.hp?95:49);
- if(!e.hp){combat.kills++;notice='O Peregrino caiu. O silêncio não voltou.';noticeTime=4}
+ e.hp=Math.max(0,e.hp-a.damage);e.hit=.2;e.state=e.hp?'stagger':'dead';e.revealed=true;e.time=e.hp?.24:0;moveEntity(e,d.x*.29,d.y*.29);burst(e.x,e.y,'#992d39',a.kind==='heavy'?22:12);stain(e.x,e.y);combat.shake=Math.max(combat.shake,a.kind==='heavy'?6:3);tone(e.hp?95:49);
+ if(!e.hp){combat.kills++;notice=BESTIARY[e.type].death;noticeTime=4}
  }combatHud()}
-function hurt(n){if(mode!=='play'||combat.inv>0||combat.hp<=0)return false;combat.hp=Math.max(0,combat.hp-n);combat.inv=.65;combat.hurt=.34;combat.shake=5;combat.attack=null;burst(player.x,player.y,'#a63b42',14);tone(57);combatHud();if(!combat.hp){setMode('dead');$('deathSummary').textContent='Vestígios: '+visited.size+' / 4 · Peregrinos vencidos: '+combat.kills+' / '+enemies.length}return true}
+function hurt(n){if(mode!=='play'||combat.inv>0||combat.hp<=0)return false;combat.hp=Math.max(0,combat.hp-n);combat.inv=.65;combat.hurt=.34;combat.shake=5;combat.attack=null;burst(player.x,player.y,'#a63b42',14);tone(57);combatHud();if(!combat.hp){setMode('dead');$('deathSummary').textContent='Vestígios: '+visited.size+' / 4 · Criaturas vencidas: '+combat.kills+' / '+enemies.length}return true}
 function routeTo(e,target){const size=N*2, ix=v=>clamp(Math.round(v*2),1,size-2),sx=ix(e.x),sy=ix(e.y),tx=ix(target.x),ty=ix(target.y),start=sy*size+sx,goal=ty*size+tx;const came=new Map([[start,-1]]),queue=[start];let best=start,bd=Infinity;
  for(let i=0;i<queue.length&&i<2200;i++){const id=queue[i],x=id%size,y=Math.floor(id/size),d=Math.hypot(tx-x,ty-y);if(d<bd){bd=d;best=id}if(id===goal)break;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=ny*size+nx;if(nx<1||ny<1||nx>=size-1||ny>=size-1||came.has(k)||blocked(nx/2,ny/2))continue;came.set(k,id);queue.push(k)}}
  const path=[];for(let cur=best;cur!==start&&cur!==-1;cur=came.get(cur))path.push({x:(cur%size)/2,y:Math.floor(cur/size)/2});return path.reverse()
-}
-function tickEnemy(e,dt){e.hit=Math.max(0,e.hit-dt);if(e.hp<=0)return;e.time-=dt;const d=dist(e,player);if(e.state==='stagger'||e.state==='recover'){if(e.time<=0)e.state='chase';return}
- if(e.state==='windup'){if(e.time<=0){const direction=unit(player.x-e.x,player.y-e.y),dot=direction.x*e.fx+direction.y*e.fy;if(d<1.55&&dot>.15&&clearLine(e,player))hurt(20);e.state='recover';e.time=.75;tone(64)}return}
- if(e.state==='idle'){if(d<4.8&&clearLine(e,player)){e.state='chase';tone(45)}else return}
- if(d<1.15&&clearLine(e,player)){const f=unit(player.x-e.x,player.y-e.y);e.fx=f.x;e.fy=f.y;e.state='windup';e.time=.63;return}
- let target=player;if(!clearLine(e,player)){e.routeTime-=dt;if(e.routeTime<=0){e.route=routeTo(e,player);e.routeTime=.7}while(e.route.length&&dist(e,e.route[0])<.15)e.route.shift();if(e.route.length)target=e.route[0];else return}
- const f=unit(target.x-e.x,target.y-e.y,{x:0,y:0});e.fx=f.x;e.fy=f.y;const speed=1.65;moveEntity(e,f.x*speed*dt,f.y*speed*dt);e.step+=dt*9
 }
 function tickCombat(dt){
  combat.inv=Math.max(0,combat.inv-dt);combat.hurt=Math.max(0,combat.hurt-dt);combat.shake=Math.max(0,combat.shake-dt*22);shakeX=reduced?0:Math.sin(clock*73)*combat.shake;shakeY=reduced?0:Math.cos(clock*57)*combat.shake*.55;
